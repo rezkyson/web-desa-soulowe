@@ -8,6 +8,7 @@
   import { publicDataStale } from '$lib/public-freshness';
   import Confirm from './Confirm.svelte';
   import Upload, { type UploadedMedia } from './Upload.svelte';
+  import Spinner from './Spinner.svelte';
   import State from './State.svelte';
 
   export type EditorKind = 'officials' | 'bpd' | 'facilities' | 'finance' | 'news' | 'albums';
@@ -451,7 +452,8 @@
         <div class="actions">
           <button type="button" class="button secondary" onclick={close} disabled={busy}>Batal</button>
           <button class="button" type="submit" disabled={busy}>
-            <Save size={17} />{busy ? 'Menyimpan…' : isStory && isNew ? 'Simpan & terbitkan' : 'Simpan perubahan'}
+            {#if busy}<Spinner />{:else}<Save size={17} />{/if}
+            {busy ? 'Menyimpan…' : isStory && isNew ? 'Simpan & terbitkan' : 'Simpan perubahan'}
           </button>
         </div>
       </div>

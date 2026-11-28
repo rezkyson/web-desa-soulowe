@@ -7,6 +7,7 @@
   import { clearToasts } from '$lib/toast';
   import State from '$lib/components/State.svelte';
   import Toasts from '$lib/components/Toasts.svelte';
+  import Spinner from '$lib/components/Spinner.svelte';
   let { children, data } = $props();
   let menu = $state(false);
   let busy = $state(false);
@@ -66,7 +67,7 @@
       </nav>
       <div class="sidebar-bottom">
         <a href="/">Lihat website <ArrowUpRight size={17} /></a>
-        <button onclick={logout} disabled={busy}><LogOut size={17} /> {busy ? 'Keluar…' : 'Keluar'}</button>
+        <button onclick={logout} disabled={busy}>{#if busy}<Spinner size={16} />{:else}<LogOut size={17} />{/if} {busy ? 'Keluar…' : 'Keluar'}</button>
       </div>
     </aside>
     <div class="admin-workspace">

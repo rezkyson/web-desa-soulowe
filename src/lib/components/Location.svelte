@@ -11,14 +11,24 @@
   onMount(() => {
     let dispose: (() => void) | undefined;
     let cancelled = false;
-    if (village.mapVerified && village.mapCoordinates && mapElement) {
+    if (!village.mapVerified || !village.mapCoordinates || !mapElement) return;
+
+    // Peta baru dimuat ketika benar-benar terlihat. Sebelumnya 12 tile
+    // langsung diunduh meski peta berada jauh di bawah halaman, dan itu
+    // pemborosan data yang tidak terlihat siapa pun.
+    const target = mapElement;
+    let started = false;
+
+    const start = () => {
+      if (started) return;
+      started = true;
       import('leaflet').then(L => {
-        if (cancelled || !mapElement) return;
+        if (cancelled || !target) return;
         const coordinates = village.mapCoordinates!;
-        const map = L.map(mapElement, { scrollWheelZoom: false }).setView(coordinates, 17);
+        const map = L.map(target, { scrollWheelZoom: false }).setView(coordinates, 17);
         // Register cleanup immediately, including if later initialization fails.
         const resize = new ResizeObserver(() => map.invalidateSize({ pan: false }));
-        resize.observe(mapElement);
+        resize.observe(target);
         dispose = () => { resize.disconnect(); map.remove(); };
         const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
@@ -42,8 +52,25 @@
           .addTo(map).bindPopup(popup).openPopup();
         mapStatus = 'ready';
       }).catch(() => { if (!cancelled) { dispose?.(); dispose = undefined; mapStatus = 'error'; } });
+    };
+
+    // Dipicu saat peta mendekati layar. `rootMargin` memberi jarak 300px,
+    // supaya peta sudah siap sebelum pengunjung mencapainya.
+    let observer: IntersectionObserver | undefined;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer?.disconnect();
+          start();
+        }
+      }, { rootMargin: '300px' });
+      observer.observe(target);
+    } else {
+      // Peramban lama tanpa IntersectionObserver: peta langsung dimuat.
+      start();
     }
-    return () => { cancelled = true; dispose?.(); };
+
+    return () => { cancelled = true; observer?.disconnect(); dispose?.(); };
   });
 </script>
 

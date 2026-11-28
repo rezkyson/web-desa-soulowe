@@ -2,6 +2,7 @@ import { Elysia } from 'elysia';
 import type { Cookies } from '@sveltejs/kit';
 import { createSupabaseServerClient } from '$lib/server/supabase';
 import { requireOperator } from '$lib/server/guard';
+import { removeUnusedMedia } from '$lib/server/media-cleanup';
 import {
   ok, fail, serverError, readJson, required,
   isoDate, uniqueSlug, intOrZero
@@ -113,11 +114,29 @@ export function mediaApi(cookies: Cookies) {
       if (denied) return denied;
 
       try {
-        // news_images ikut terhapus lewat on delete cascade. File Storage tidak
-        // dihapus di sini: media bisa dipakai konten lain (BE-24).
-        const { error } = await db().from('news').delete().eq('id', params.id);
+        const supabase = db();
+
+        // Dicatat lebih dulu: setelah barisnya dihapus, tidak ada cara
+        // mengetahui foto mana yang tadinya dipakai berita ini.
+        const { data: news } = await supabase
+          .from('news')
+          .select('cover_media_id, images:news_images(media_id)')
+          .eq('id', params.id)
+          .maybeSingle();
+
+        // news_images ikut terhapus lewat on delete cascade.
+        const { error } = await supabase.from('news').delete().eq('id', params.id);
         if (error) return serverError('DELETE /api/admin/news/:id', error);
-        return ok({ deleted: true });
+
+        // Foto yang hanya dipakai berita ini ikut dibuang. Foto yang masih
+        // dipakai konten lain tetap aman.
+        const candidates = [
+          news?.cover_media_id,
+          ...((news?.images as { media_id: string }[] | null) ?? []).map(image => image.media_id)
+        ];
+        const cleaned = await removeUnusedMedia(supabase, candidates);
+
+        return ok({ deleted: true, mediaRemoved: cleaned });
       } catch (cause) {
         return serverError('DELETE /api/admin/news/:id', cause);
       }
@@ -162,12 +181,24 @@ export function mediaApi(cookies: Cookies) {
       if (denied) return denied;
 
       try {
-        const { error } = await db().from('news_images')
+        const supabase = db();
+
+        const { data: image } = await supabase.from('news_images')
+          .select('media_id')
+          .eq('id', params.imageId)
+          .eq('news_id', params.id)
+          .maybeSingle();
+
+        const { error } = await supabase.from('news_images')
           .delete()
           .eq('id', params.imageId)
           .eq('news_id', params.id);
         if (error) return serverError('DELETE /api/admin/news/:id/images/:imageId', error);
-        return ok({ deleted: true });
+
+        // Foto pendukung yang dilepas dibuang kalau tidak dipakai konten lain.
+        const cleaned = image?.media_id ? await removeUnusedMedia(supabase, [image.media_id]) : 0;
+
+        return ok({ deleted: true, mediaRemoved: cleaned });
       } catch (cause) {
         return serverError('DELETE /api/admin/news/:id/images/:imageId', cause);
       }
@@ -233,9 +264,27 @@ export function mediaApi(cookies: Cookies) {
       if (denied) return denied;
 
       try {
-        const { error } = await db().from('gallery_albums').delete().eq('id', params.id);
+        const supabase = db();
+
+        // Dicatat sebelum dihapus, supaya foto mana yang tadinya dipakai
+        // album ini masih diketahui setelah barisnya hilang.
+        const { data: album } = await supabase
+          .from('gallery_albums')
+          .select('cover_media_id, photos:gallery_images(media_id)')
+          .eq('id', params.id)
+          .maybeSingle();
+
+        const { error } = await supabase.from('gallery_albums').delete().eq('id', params.id);
         if (error) return serverError('DELETE /api/admin/albums/:id', error);
-        return ok({ deleted: true });
+
+        // Foto yang masih dipakai konten lain tidak ikut terhapus.
+        const candidates = [
+          album?.cover_media_id,
+          ...((album?.photos as { media_id: string }[] | null) ?? []).map(photo => photo.media_id)
+        ];
+        const cleaned = await removeUnusedMedia(supabase, candidates);
+
+        return ok({ deleted: true, mediaRemoved: cleaned });
       } catch (cause) {
         return serverError('DELETE /api/admin/albums/:id', cause);
       }
@@ -322,7 +371,11 @@ export function mediaApi(cookies: Cookies) {
 
         const { error } = await supabase.from('gallery_images').delete().eq('id', params.photoId);
         if (error) return serverError('DELETE /api/admin/albums/:id/photos/:photoId', error);
-        return ok({ deleted: true });
+
+        // Foto yang dilepas dari album dibuang kalau tidak dipakai konten lain.
+        const cleaned = photo?.media_id ? await removeUnusedMedia(supabase, [photo.media_id]) : 0;
+
+        return ok({ deleted: true, mediaRemoved: cleaned });
       } catch (cause) {
         return serverError('DELETE /api/admin/albums/:id/photos/:photoId', cause);
       }

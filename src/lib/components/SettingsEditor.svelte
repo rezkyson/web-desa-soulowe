@@ -9,6 +9,7 @@
   import { publicDataStale } from '$lib/public-freshness';
   import Upload, { type UploadedMedia } from './Upload.svelte';
   import Confirm from './Confirm.svelte';
+  import Spinner from './Spinner.svelte';
   import State from './State.svelte';
   import type { Principal, Contact, Settings, Statistic } from '$lib/data/types';
 
@@ -167,6 +168,28 @@
     photoUrl = mediaUrl({ ...uploaded[0], is_dummy: false } as never);
   }
 
+  /** Membuang semua foto yang tidak dipakai konten mana pun. */
+  async function cleanupMedia() {
+    if (busy) return;
+    busy = true;
+    error = '';
+    try {
+      const result = await sendJson('/api/admin/media/cleanup', 'POST') as { removed: number };
+      if (result.removed > 0) {
+        toast.success('Foto dibersihkan', `${result.removed} foto tidak terpakai sudah dihapus.`);
+      } else {
+        toast.info('Tidak ada yang perlu dibersihkan', 'Semua foto sedang dipakai konten.');
+      }
+      publicDataStale.mark();
+      await invalidateAll();
+    } catch (cause) {
+      error = errorMessage(cause);
+      toast.error('Gagal membersihkan', error);
+    } finally {
+      busy = false;
+    }
+  }
+
   function onLogoUploaded(uploaded: UploadedMedia[]) {
     if (!uploaded[0]) return;
     const next = uploaded[0];
@@ -280,7 +303,13 @@
       </section>
     </div>
 
-    <h3>Media yang tersedia</h3>
+    <div class="panel-heading media-heading">
+      <h3>Media yang tersedia</h3>
+      <button type="button" class="button secondary small" onclick={cleanupMedia} disabled={busy}>
+        {#if busy}<Spinner size={14} />{/if}
+        {busy ? 'Membersihkan…' : 'Bersihkan foto tidak terpakai'}
+      </button>
+    </div>
     {#if media.length}
       <div class="media-library-grid">
         {#each media as asset, index (asset.id)}
@@ -296,7 +325,7 @@
     {:else}
       <State title="Belum ada media terunggah" message="Unggah logo atau foto hero di atas untuk memulai." />
     {/if}
-    <div class="notice">Menghapus media yang masih dipakai konten lain akan ditolak server. Lepaskan dulu dari kontennya.</div>
+    <div class="notice">Menghapus album, berita, atau perangkat otomatis membuang fotonya bila tidak dipakai konten lain. Foto yang masih dipakai bersama tetap aman.</div>
 
   {:else if module === 'akun'}
     <div class="notice">Password baru minimal 8 karakter. Password saat ini diperlukan untuk mencegah perubahan dari sesi yang tertinggal terbuka di perangkat lain.</div>
@@ -309,7 +338,8 @@
   <div class="form-bottom">
     <small>Perubahan langsung tersimpan ke database desa</small>
     <button type="submit" class="button" disabled={busy}>
-      <Save size={17} />{busy ? 'Menyimpan…' : module === 'akun' ? 'Ubah password' : 'Simpan perubahan'}
+      {#if busy}<Spinner />{:else}<Save size={17} />{/if}
+      {busy ? 'Menyimpan…' : module === 'akun' ? 'Ubah password' : 'Simpan perubahan'}
     </button>
   </div>
 </form>

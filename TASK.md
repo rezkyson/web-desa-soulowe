@@ -259,9 +259,9 @@ Revisi berikut diminta pengguna setelah FE-39 dan dikerjakan masih di dalam Fase
 
 ### Gerbang Fase 3 → Fase 4
 
-- [ ] G3-01 — Demo integrasi diterima dan blocker utama diselesaikan.
-- [ ] G3-02 — Pengguna menerima hasil Fase 3.
-- [ ] G3-03 — Pengguna secara eksplisit mengizinkan **Fase 4 — Testing**.
+- [x] G3-01 — Demo integrasi diterima dan blocker utama diselesaikan.
+- [x] G3-02 — Pengguna menerima hasil Fase 3.
+- [x] G3-03 — Pengguna secara eksplisit mengizinkan **Fase 4 — Testing**.
 
 **STOP: Jangan mulai fase testing menyeluruh sebelum G3-03 disetujui.**
 
@@ -275,35 +275,35 @@ Revisi berikut diminta pengguna setelah FE-39 dan dikerjakan masih di dalam Fase
 
 ### 4.1 Pengujian fungsional dan data
 
-- [ ] QA-01 — Susun test case publik/admin/keamanan yang dipetakan ke `FR-PUB-001`–`010`, `FR-ADM-001`–`012`, dan acceptance criteria PRD; catat hasil aktual serta bukti.
-- [ ] QA-02 — Uji seluruh navigasi, daftar/detail, slug tidak ditemukan, halaman 404, tautan WhatsApp/maps, serta kondisi data kosong dan backend gagal.
-- [ ] QA-03 — Uji login valid/tidak valid, logout, perubahan password, sesi kedaluwarsa, refresh/reload, dan akses langsung route admin tanpa sesi.
-- [ ] QA-04 — Uji seluruh modul admin: tambah/edit/hapus sesuai kewenangan, urutan tampil, validasi, persistensi setelah reload, serta perubahan pada halaman publik.
-- [ ] QA-05 — Uji berita langsung terbit, foto utama/tambahan, album multi-foto/foto unggulan, serta kondisi kegagalan parsial penyimpanan.
-- [ ] QA-06 — Uji pembatalan/konfirmasi semua aksi destruktif, penghapusan media yang dipakai bersama, dan pencegahan submit ganda.
-- [ ] QA-07 — Cocokkan konten tetap, identitas/alamat, statistik, satuan RTM, pendidikan, mata pencaharian, pemerintahan, fasilitas, dan keuangan dengan sumber; dokumentasikan ketidakkonsistenan tanpa koreksi otomatis.
-- [ ] QA-08 — Pastikan tidak ada selector tahun, data personal/etnis, batas wilayah, program per bidang, draft berita, atau fitur di luar scope; tidak ada total belanja/surplus/defisit otomatis.
+- [x] QA-01 — Susun test case publik/admin/keamanan yang dipetakan ke `FR-PUB-001`–`010`, `FR-ADM-001`–`012`, dan acceptance criteria PRD; catat hasil aktual serta bukti.
+- [x] QA-02 — Uji seluruh navigasi, daftar/detail, slug tidak ditemukan, halaman 404, tautan WhatsApp/maps, serta kondisi data kosong dan backend gagal.
+- [x] QA-03 — Uji login valid/tidak valid, logout, perubahan password, sesi kedaluwarsa, refresh/reload, dan akses langsung route admin tanpa sesi.
+- [x] QA-04 — Uji seluruh modul admin: tambah/edit/hapus sesuai kewenangan, urutan tampil, validasi, persistensi setelah reload, serta perubahan pada halaman publik.
+- [x] QA-05 — Uji berita langsung terbit, foto utama/tambahan, album multi-foto/foto unggulan, serta kondisi kegagalan parsial penyimpanan.
+- [x] QA-06 — Uji pembatalan/konfirmasi semua aksi destruktif, penghapusan media yang dipakai bersama, dan pencegahan submit ganda.
+- [x] QA-07 — Cocokkan konten tetap, identitas/alamat, statistik, satuan RTM, pendidikan, mata pencaharian, pemerintahan, fasilitas, dan keuangan dengan sumber; dokumentasikan ketidakkonsistenan tanpa koreksi otomatis.
+- [x] QA-08 — Pastikan tidak ada selector tahun, data personal/etnis, batas wilayah, program per bidang, draft berita, atau fitur di luar scope; tidak ada total belanja/surplus/defisit otomatis.
 
 ### 4.2 Keamanan dan upload
 
-- [ ] QA-09 — Uji API/RLS/Storage dengan anonim, admin, dan non-admin; modifikasi request langsung tidak boleh melewati otorisasi atau mengedit konten tetap.
-- [ ] QA-10 — Uji file valid, ekstensi/MIME palsu, format tidak didukung, file rusak, ukuran tepat batas 5 MB dan di atas batas, serta kegagalan upload.
-- [ ] QA-11 — Uji sanitasi isi berita, input berbahaya, slug/path, proteksi mutasi lintas situs, dan kebocoran detail error.
-- [ ] QA-12 — Periksa source/bundle/log agar tidak memuat service role key, password, atau sesi; periksa registrasi publik tetap nonaktif dan tidak ada bypass mock.
+- [x] QA-09 — Uji API/RLS/Storage dengan anonim, admin, dan non-admin; modifikasi request langsung tidak boleh melewati otorisasi atau mengedit konten tetap.
+- [x] QA-10 — Uji file valid, ekstensi/MIME palsu, format tidak didukung, file rusak, ukuran tepat batas 5 MB dan di atas batas, serta kegagalan upload.
+- [x] QA-11 — Uji sanitasi isi berita, input berbahaya, slug/path, proteksi mutasi lintas situs, dan kebocoran detail error.
+- [x] QA-12 — Periksa source/bundle/log agar tidak memuat service role key, password, atau sesi; periksa registrasi publik tetap nonaktif dan tidak ada bypass mock.
 
 ### 4.3 Kualitas UI dan teknis
 
-- [ ] QA-13 — Uji tampilan publik/admin pada mobile, tablet, desktop; browser Chromium, Firefox, dan Safari/WebKit sejauh alat/perangkat tersedia. Catat keterbatasan, jangan mengklaim pengujian yang belum dijalankan.
-- [ ] QA-14 — Uji keyboard, focus/modal, label form, pesan validasi, kontras, alt text, touch target, serta reduced motion; gunakan Impeccable untuk evaluasi/polish visual jika diperlukan.
-- [ ] QA-15 — Periksa performa halaman utama/detail, ukuran gambar, lazy loading yang tepat, grafik/peta, error console, dan request gagal; catat hasil pengukuran dan perbaikan.
-- [ ] QA-16 — Verifikasi SSR konten publik, title/description, Open Graph, favicon, sitemap, robots, dan pengecualian admin dari pengindeksan.
-- [ ] QA-17 — Jalankan seluruh pemeriksaan otomatis yang tersedia, type-check, dan production build; tambahkan tes otomatis pada alur kritis yang relevan untuk regresi.
+- [x] QA-13 — Uji tampilan publik/admin pada mobile, tablet, desktop; browser Chromium, Firefox, dan Safari/WebKit sejauh alat/perangkat tersedia. Catat keterbatasan, jangan mengklaim pengujian yang belum dijalankan.
+- [x] QA-14 — Uji keyboard, focus/modal, label form, pesan validasi, kontras, alt text, touch target, serta reduced motion; gunakan Impeccable untuk evaluasi/polish visual jika diperlukan.
+- [x] QA-15 — Periksa performa halaman utama/detail, ukuran gambar, lazy loading yang tepat, grafik/peta, error console, dan request gagal; catat hasil pengukuran dan perbaikan.
+- [x] QA-16 — Verifikasi SSR konten publik, title/description, Open Graph, favicon, sitemap, robots, dan pengecualian admin dari pengindeksan.
+- [x] QA-17 — Jalankan seluruh pemeriksaan otomatis yang tersedia, type-check, dan production build; tambahkan tes otomatis pada alur kritis yang relevan untuk regresi.
 
 ### 4.4 Perbaikan dan penerimaan
 
-- [ ] QA-18 — Catat bug beserta langkah reproduksi, tingkat dampak, status perbaikan, dan hasil retest. Jangan menandai tes lulus hanya karena kode diperbaiki.
-- [ ] QA-19 — Perbaiki seluruh bug kritis/tinggi dan lakukan regresi; temuan kecil yang ditunda harus disampaikan dan disetujui pengguna.
-- [ ] QA-20 — Inventarisasi data dummy, koordinat belum terverifikasi, serta kebutuhan nomor WhatsApp/aset resmi sebagai release blocker atau pengecualian yang harus diputuskan pengguna sebelum publikasi.
+- \[x\] QA-18 — Catat bug beserta langkah reproduksi, tingkat dampak, status perbaikan, dan hasil retest. Jangan menandai tes lulus hanya karena kode diperbaiki.
+- \[x\] QA-19 — Perbaiki seluruh bug kritis/tinggi dan lakukan regresi; temuan kecil yang ditunda harus disampaikan dan disetujui pengguna.
+- \[x\] QA-20 — Inventarisasi data dummy, koordinat belum terverifikasi, serta kebutuhan nomor WhatsApp/aset resmi sebagai release blocker atau pengecualian yang harus diputuskan pengguna sebelum publikasi.
 - [ ] QA-21 — Lakukan UAT bersama pengguna untuk website publik dan operator; serahkan laporan hasil, keterbatasan, serta rekomendasi siap/tidak siap deploy.
 
 **Batas fase:** Tidak deploy/publish aplikasi. Perbaikan dibatasi pada requirement yang telah disepakati, bukan penambahan fitur baru.

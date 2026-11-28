@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { ImagePlus, LoaderCircle } from '@lucide/svelte';
+  import { ImagePlus } from '@lucide/svelte';
   import { uploadError } from '$lib/utils';
   import { postForm } from '$lib/data/client';
+  import Spinner from './Spinner.svelte';
 
   export interface UploadedMedia {
     id: string;
@@ -81,7 +82,7 @@
 
 <div class="upload-control">
   <label for={id}>
-    {#if busy}<LoaderCircle size={20} class="spin" />{:else}<ImagePlus size={20} />{/if}
+    {#if busy}<Spinner size={20} />{:else}<ImagePlus size={20} />{/if}
     <span>{busy ? progress || 'Memproses…' : label}</span>
   </label>
   <input {id} type="file" accept="image/jpeg,image/png,image/webp" {multiple} onchange={change} disabled={busy} aria-describedby={`${id}-help`} />

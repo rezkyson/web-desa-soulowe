@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-28T18:32:56.857Z",
+  "checkedAt": "2026-11-28T19:51:17.948Z",
   "browser": "Chromium",
   "checks": [
     "390px: 2 columns, every frame 170x128, ratio 4:3",

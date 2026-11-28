@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { ArrowLeft, ArrowRight, Eye, EyeOff } from '@lucide/svelte';
   import Meta from '$lib/components/Meta.svelte';
+  import Spinner from '$lib/components/Spinner.svelte';
 
   let email = $state('');
   let password = $state('');
@@ -112,7 +113,7 @@
 
       <button class="button full" disabled={busy} type="submit">
         {busy ? 'Memproses…' : 'Masuk'}
-        <ArrowRight size={18} />
+        {#if busy}<Spinner />{:else}<ArrowRight size={18} />{/if}
       </button>
 
       <small>Tidak ada registrasi publik. Akun operator dibuat oleh pengelola website.</small>

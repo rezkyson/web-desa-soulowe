@@ -17,10 +17,16 @@
   let fill = $state<HTMLSpanElement>();
   // Bumped by a manual pick so both clocks restart from the chosen frame.
   let restart = $state(0);
-  let order = $state<Slide[]>([]);
 
-  // Seed from props reactively; onMount may then shuffle this copy.
-  $effect(() => { if (!order.length) order = slides; });
+  // Diisi langsung dari props, bukan lewat `$effect`. `$effect` tidak berjalan
+  // saat SSR, sehingga sebelumnya HTML server berisi wadah slideshow yang
+  // kosong: pengunjung dengan JavaScript lambat melihat kotak hijau kosong, dan
+  // tanpa JavaScript tidak ada foto sama sekali. onMount tetap mengacak
+  // urutannya di klien.
+  //
+  // `untrack` dipakai karena nilai awal memang hanya dibaca sekali; perubahan
+  // props berikutnya tidak boleh menimpa urutan yang sudah diacak.
+  let order = $state<Slide[]>(untrack(() => slides));
 
   let total = $derived(order.length);
   // The card is ambient documentation: it runs on its own and has no

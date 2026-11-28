@@ -1,6 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
 import { createSupabaseServerClient } from '$lib/server/supabase';
 import { requireOperator } from '$lib/server/guard';
+import { removeUnusedMedia } from '$lib/server/media-cleanup';
 import { Elysia } from 'elysia';
 import {
   ok, fail, serverError, readJson, required,
@@ -56,8 +57,20 @@ export function contentApi(cookies: Cookies) {
         const patch: Record<string, unknown> = { name, greeting };
         if (has(body, 'photoMediaId')) patch.photo_media_id = body.photoMediaId ?? null;
 
-        const { error } = await db().from('principal_profile').update(patch).eq('id', true);
+        const supabase = db();
+
+        const { data: before } = await supabase
+          .from('principal_profile')
+          .select('photo_media_id')
+          .eq('id', true)
+          .maybeSingle();
+
+        const { error } = await supabase.from('principal_profile').update(patch).eq('id', true);
         if (error) return serverError('PATCH /api/admin/principal', error);
+
+        const replaced = has(body, 'photoMediaId') && before?.photo_media_id !== body.photoMediaId;
+        if (replaced) await removeUnusedMedia(supabase, [before?.photo_media_id]);
+
         return ok({ updated: true });
       } catch (cause) {
         return serverError('PATCH /api/admin/principal', cause);
@@ -173,8 +186,21 @@ export function contentApi(cookies: Cookies) {
         };
         if (has(body, 'photoMediaId')) patch.photo_media_id = body.photoMediaId ?? null;
 
-        const { error } = await db().from('village_officials').update(patch).eq('id', params.id);
+        const supabase = db();
+
+        // Foto lama dicatat supaya bisa dibersihkan kalau benar-benar diganti.
+        const { data: before } = await supabase
+          .from('village_officials')
+          .select('photo_media_id')
+          .eq('id', params.id)
+          .maybeSingle();
+
+        const { error } = await supabase.from('village_officials').update(patch).eq('id', params.id);
         if (error) return serverError('PATCH /api/admin/officials/:id', error);
+
+        const replaced = has(body, 'photoMediaId') && before?.photo_media_id !== body.photoMediaId;
+        if (replaced) await removeUnusedMedia(supabase, [before?.photo_media_id]);
+
         return ok({ updated: true });
       } catch (cause) {
         return serverError('PATCH /api/admin/officials/:id', cause);
@@ -243,8 +269,20 @@ export function contentApi(cookies: Cookies) {
         };
         if (has(body, 'photoMediaId')) patch.photo_media_id = body.photoMediaId ?? null;
 
-        const { error } = await db().from('bpd_members').update(patch).eq('id', params.id);
+        const supabase = db();
+
+        const { data: before } = await supabase
+          .from('bpd_members')
+          .select('photo_media_id')
+          .eq('id', params.id)
+          .maybeSingle();
+
+        const { error } = await supabase.from('bpd_members').update(patch).eq('id', params.id);
         if (error) return serverError('PATCH /api/admin/bpd/:id', error);
+
+        const replaced = has(body, 'photoMediaId') && before?.photo_media_id !== body.photoMediaId;
+        if (replaced) await removeUnusedMedia(supabase, [before?.photo_media_id]);
+
         return ok({ updated: true });
       } catch (cause) {
         return serverError('PATCH /api/admin/bpd/:id', cause);
@@ -349,8 +387,20 @@ export function contentApi(cookies: Cookies) {
         };
         if (has(body, 'photoMediaId')) patch.photo_media_id = body.photoMediaId ?? null;
 
-        const { error } = await db().from('facilities').update(patch).eq('id', params.id);
+        const supabase = db();
+
+        const { data: before } = await supabase
+          .from('facilities')
+          .select('photo_media_id')
+          .eq('id', params.id)
+          .maybeSingle();
+
+        const { error } = await supabase.from('facilities').update(patch).eq('id', params.id);
         if (error) return serverError('PATCH /api/admin/facilities/:id', error);
+
+        const replaced = has(body, 'photoMediaId') && before?.photo_media_id !== body.photoMediaId;
+        if (replaced) await removeUnusedMedia(supabase, [before?.photo_media_id]);
+
         return ok({ updated: true });
       } catch (cause) {
         return serverError('PATCH /api/admin/facilities/:id', cause);

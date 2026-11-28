@@ -1,6 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
 import { createSupabaseServerClient } from '$lib/server/supabase';
 import { requireOperator } from '$lib/server/guard';
+import { removeAllOrphanMedia } from '$lib/server/media-cleanup';
 import { ok, fail, serverError, text, intOrZero } from '$lib/server/api';
 import { Elysia } from 'elysia';
 
@@ -258,5 +259,19 @@ export function uploadApi(cookies: Cookies) {
         formats: ALLOWED.map(item => item.mime),
         folders: [...FOLDERS]
       });
+    })
+
+    // Membersihkan foto yang sudah tidak dipakai konten mana pun, termasuk
+    // sisa percobaan sebelumnya. Foto yang masih dipakai tidak disentuh.
+    .post('/cleanup', async () => {
+      const denied = await requireOperator(cookies);
+      if (denied) return denied;
+
+      try {
+        const removed = await removeAllOrphanMedia(db());
+        return ok({ removed });
+      } catch (cause) {
+        return serverError('POST /api/admin/media/cleanup', cause);
+      }
     });
 }

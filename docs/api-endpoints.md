@@ -173,6 +173,26 @@ Prefix `/api/admin/media`. Semua memerlukan operator.
 | DELETE | `/:id` | Hapus media, ditolak bila masih dipakai |
 | PATCH | `/:id` | Ubah `alt` |
 | GET | `/limits` | Batas yang benar-benar ditegakkan server |
+| POST | `/cleanup` | Hapus semua media yang tidak dipakai konten mana pun |
+
+### Kapan file media ikut terhapus
+
+File diunggah lebih dulu, baru dirujuk konten. Menghapus konten **tidak**
+selalu menghapus file, karena satu foto bisa dipakai beberapa tempat sekaligus.
+
+Aturan yang dipakai:
+
+| Kejadian | File ikut dihapus? |
+|---|---|
+| Hapus berita | Ya, untuk foto yang hanya dipakai berita itu |
+| Hapus album | Ya, untuk foto yang hanya dipakai album itu |
+| Lepas satu foto dari album | Ya, kalau tidak dipakai konten lain |
+| Ganti foto perangkat/BPD/fasilitas/Kepala Desa | Ya, untuk foto lama bila sudah tidak dipakai |
+| Foto yang masih dipakai konten lain | **Tidak.** File dipertahankan |
+| Media bawaan aplikasi | Tidak pernah disentuh |
+
+Tombol **Bersihkan foto tidak terpakai** di halaman Media menghapus semua sisa
+sekaligus, termasuk file dari percobaan yang batal disimpan.
 
 Aturan unggah:
 

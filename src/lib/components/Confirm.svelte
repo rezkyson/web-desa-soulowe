@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { TriangleAlert } from '@lucide/svelte';
+  import Spinner from './Spinner.svelte';
   let { open = $bindable(false), title = 'Hapus data ini?', message = 'Data yang dihapus tidak dapat dikembalikan.', label = 'Hapus', onconfirm }: { open?: boolean; title?: string; message?: string; label?: string; onconfirm: () => void | Promise<void> } = $props();
   let dialog: HTMLDialogElement;
   let busy = $state(false);
@@ -25,5 +26,5 @@
   <div class="dialog-icon"><TriangleAlert size={25} /></div>
   <h2 id="confirm-title">{title}</h2><p id="confirm-description">{message}</p>
   {#if error}<p class="field-error" role="alert">{error}</p>{/if}
-  <div class="actions"><button bind:this={cancelButton} class="button secondary" disabled={busy} onclick={() => open = false}>Batal</button><button class="button danger" disabled={busy} onclick={confirm}>{busy ? 'Memproses…' : label}</button></div>
+  <div class="actions"><button bind:this={cancelButton} class="button secondary" disabled={busy} onclick={() => open = false}>Batal</button><button class="button danger" disabled={busy} onclick={confirm}>{#if busy}<Spinner />{/if}{busy ? 'Memproses…' : label}</button></div>
 </dialog>
