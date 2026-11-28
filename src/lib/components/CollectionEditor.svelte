@@ -4,6 +4,8 @@
   import { date, number, rupiah } from '$lib/utils';
   import { mediaUrl } from '$lib/media';
   import { sendJson, errorMessage } from '$lib/data/client';
+  import { toast } from '$lib/toast';
+  import { publicDataStale } from '$lib/public-freshness';
   import Confirm from './Confirm.svelte';
   import Upload, { type UploadedMedia } from './Upload.svelte';
   import State from './State.svelte';
@@ -56,7 +58,6 @@
   let search = $state('');
   let busy = $state(false);
   let error = $state('');
-  let feedback = $state('');
   let confirmOpen = $state(false);
   let confirmTitle = $state('Hapus item ini?');
   let confirmMessage = $state('Data yang dihapus tidak dapat dikembalikan.');
@@ -72,7 +73,7 @@
     })
   );
 
-  $effect(() => { kind; draft = null; error = ''; feedback = ''; search = ''; });
+  $effect(() => { kind; draft = null; error = ''; search = ''; });
   $effect(() => { if (draft && form) form.querySelector<HTMLInputElement>('input')?.focus(); });
 
   function emptyDraft(): Draft {
@@ -100,7 +101,6 @@
     beforeEdit = document.activeElement as HTMLElement;
     isNew = !item;
     error = '';
-    feedback = '';
 
     if (!item) {
       draft = emptyDraft();
@@ -155,10 +155,11 @@
       busy = true;
       try {
         await sendJson(`/api/admin/${endpoint()}/${item.id}`, 'DELETE');
-        feedback = `“${label}” dihapus.`;
+        publicDataStale.mark();
         await invalidateAll();
+        toast.success('Berhasil dihapus', `“${label}” sudah tidak tampil di website.`);
       } catch (cause) {
-        error = errorMessage(cause);
+        toast.error('Gagal menghapus', errorMessage(cause));
         throw cause;
       } finally {
         busy = false;
@@ -176,11 +177,11 @@
     event.preventDefault();
     if (!draft || busy) return;
     error = '';
-    feedback = '';
     busy = true;
 
     try {
       const payload = buildPayload(draft);
+      const label = draft.name || 'Data';
 
       if (isNew) {
         const created = await sendJson(`/api/admin/${endpoint()}`, 'POST', payload) as { id: string };
@@ -189,17 +190,31 @@
         if (isStory && draft.photos.length) {
           await savePhotos(created.id, draft);
         }
-        feedback = isStory ? 'Konten diterbitkan dan langsung tampil di halaman publik.' : 'Data ditambahkan.';
+        publicDataStale.mark();
+        await invalidateAll();
+        close();
+        toast.success(
+          isStory ? 'Berhasil diterbitkan' : 'Berhasil ditambahkan',
+          isStory
+            ? `“${label}” sudah langsung tampil di halaman publik.`
+            : `“${label}” sudah tersimpan.`
+        );
       } else {
         await sendJson(`/api/admin/${endpoint()}/${draft.id}`, 'PATCH', payload);
         if (isStory) await syncPhotos(draft);
-        feedback = 'Perubahan tersimpan dan langsung tampil di halaman publik.';
+        publicDataStale.mark();
+        await invalidateAll();
+        close();
+        toast.success(
+          'Perubahan tersimpan',
+          isStory ? `“${label}” sudah diperbarui di halaman publik.` : `“${label}” sudah diperbarui.`
+        );
       }
-
-      await invalidateAll();
-      close();
     } catch (cause) {
+      // Error tetap tampil di dalam formulir (dekat isian yang salah) DAN
+      // sebagai toast, supaya tidak terlewat kalau formulir panjang.
       error = errorMessage(cause);
+      toast.error('Gagal menyimpan', error);
     } finally {
       busy = false;
     }
@@ -348,7 +363,6 @@
   {/if}
 </div>
 
-{#if feedback}<div class="feedback" role="status">{feedback}</div>{/if}
 {#if error && !draft}<p class="field-error" role="alert">{error}</p>{/if}
 
 {#if draft}

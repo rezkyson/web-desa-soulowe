@@ -5,6 +5,8 @@
   import { mediaUrl } from '$lib/media';
   import { whatsapp } from '$lib/utils';
   import { sendJson, errorMessage } from '$lib/data/client';
+  import { toast } from '$lib/toast';
+  import { publicDataStale } from '$lib/public-freshness';
   import Upload, { type UploadedMedia } from './Upload.svelte';
   import Confirm from './Confirm.svelte';
   import State from './State.svelte';
@@ -72,7 +74,6 @@
 
   let busy = $state(false);
   let error = $state('');
-  let feedback = $state('');
   let confirmOpen = $state(false);
   let confirmTitle = $state('');
   let confirmMessage = $state('');
@@ -89,7 +90,6 @@
     event.preventDefault();
     if (busy) return;
     error = '';
-    feedback = '';
     busy = true;
 
     try {
@@ -99,12 +99,12 @@
           greeting,
           ...(photoId ? { photoMediaId: photoId } : {})
         });
-        feedback = 'Sambutan tersimpan dan langsung tampil di halaman publik.';
+        toast.success('Sambutan tersimpan', 'Perubahan sudah langsung tampil di halaman publik.');
       }
 
       if (module === 'whatsapp') {
         await sendJson('/api/admin/contact', 'PATCH', { phone, message });
-        feedback = 'Nomor dan pesan layanan tersimpan.';
+        toast.success('Nomor layanan tersimpan', 'Nomor dan pesan pembuka sudah diperbarui.');
       }
 
       if (module === 'media') {
@@ -112,7 +112,7 @@
           ...(logoId ? { logoMediaId: logoId } : {}),
           ...(heroId ? { heroMediaId: heroId } : {})
         });
-        feedback = 'Pengaturan media tersimpan.';
+        toast.success('Pengaturan media tersimpan', 'Logo dan foto hero sudah diperbarui.');
       }
 
       if (module === 'statistik') {
@@ -128,7 +128,11 @@
             value: item.value
           });
         }
-        feedback = changed.length ? `${changed.length} angka diperbarui.` : 'Tidak ada angka yang berubah.';
+        if (changed.length) {
+          toast.success('Angka diperbarui', `${changed.length} nilai statistik sudah disimpan.`);
+        } else {
+          toast.info('Tidak ada perubahan', 'Tidak ada angka yang berbeda dari data tersimpan.');
+        }
       }
 
       if (module === 'akun') {
@@ -144,12 +148,14 @@
         currentPassword = '';
         newPassword = '';
         passwordConfirm = '';
-        feedback = 'Password berhasil diubah. Gunakan password baru pada login berikutnya.';
+        toast.success('Password diubah', 'Gunakan password baru pada login berikutnya.');
       }
 
+      publicDataStale.mark();
       await invalidateAll();
     } catch (cause) {
       error = errorMessage(cause);
+      toast.error('Gagal menyimpan', error);
     } finally {
       busy = false;
     }
@@ -201,7 +207,7 @@
   {#if module === 'statistik'}<span class="badge">Tahun 2026</span>{/if}
 </div>
 
-{#if feedback}<div class="feedback" role="status">{feedback}</div>{/if}
+{#if error}<p class="field-error" role="alert">{error}</p>{/if}
 
 <form class="admin-panel settings-form" onsubmit={submit}>
   {#if module === 'sambutan'}

@@ -97,18 +97,27 @@ mengembalikan `401 no_session` atau `403 not_operator` bila tidak memenuhi.
 | Method | Path | Body utama |
 |---|---|---|
 | PATCH | `/principal` | `name`, `greeting`, `photoMediaId` |
+| PATCH | `/settings` | `logoMediaId`, `heroMediaId` |
 | PATCH | `/contact` | `phone`, `message` |
-| POST | `/officials` | `name`, `role`, `education`, `order` |
+| POST | `/officials` | `name`, `role`, `education`, `order`, `photoMediaId` |
 | PATCH | `/officials/:id` | sama seperti POST |
 | DELETE | `/officials/:id` | – |
-| POST | `/bpd` | `name`, `role`, `order` |
+| POST | `/bpd` | `name`, `role`, `order`, `photoMediaId` |
+| PATCH | `/bpd/:id` | sama seperti POST |
 | DELETE | `/bpd/:id` | – |
 | PATCH | `/statistics/:id` | `label`, `value` |
-| POST | `/facilities` | `category`, `name`, `value`, `unit`, `condition`, `note`, `order` |
+| POST | `/facilities` | `category`, `name`, `value`, `unit`, `condition`, `note`, `order`, `photoMediaId` |
+| PATCH | `/facilities/:id` | sama seperti POST |
 | DELETE | `/facilities/:id` | – |
 | POST | `/finance` | `category`, `name`, `value`, `sourceNote`, `order` |
+| PATCH | `/finance/:id` | sama seperti POST |
 | DELETE | `/finance/:id` | – |
 | GET | `/dashboard` | – (ringkasan jumlah berita dan album) |
+
+Catatan soal `PATCH`: field yang **tidak** dikirim tidak diubah. Ini penting
+untuk `photoMediaId` dan `coverMediaId` — mengirim `null` berarti menghapus
+foto, sedangkan tidak mengirim kunci itu berarti membiarkannya. Tanpa aturan
+ini, menyimpan formulir tanpa foto akan menghapus foto yang sudah ada.
 
 Aturan yang ditegakkan:
 
@@ -129,6 +138,8 @@ Aturan yang ditegakkan:
 | POST | `/news` | `title`, `publishedOn`, `category`, `author`, `summary`, `body`, `coverMediaId` |
 | PATCH | `/news/:id` | sama, kecuali slug |
 | DELETE | `/news/:id` | – |
+| POST | `/news/:id/images` | `mediaId`, `alt`, `order` |
+| DELETE | `/news/:id/images/:imageId` | – |
 | POST | `/albums` | `name`, `eventDate`, `description` |
 | PATCH | `/albums/:id` | `name`, `eventDate`, `description` |
 | DELETE | `/albums/:id` | – |

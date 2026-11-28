@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-27T02:35:06.964Z",
+  "checkedAt": "2026-11-28T18:34:30.649Z",
   "browser": "Chromium",
   "checks": [
     "login form talks to the real API, no simulation controls",
@@ -10,7 +10,7 @@
     "wrong password shows: \"Email atau password tidak sesuai.\"",
     "failed login stays on the login page",
     "error message contrast 4.85:1",
-    "admin routes are gated without a session",
+    "admin routes redirect to login without a session",
     "390px: no overflow, heading still readable"
   ],
   "errors": []

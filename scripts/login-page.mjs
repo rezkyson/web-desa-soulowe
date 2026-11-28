@@ -81,12 +81,12 @@ try {
   assert(alertRatio >= 4.5, `error message contrast is ${alertRatio.toFixed(2)}:1`);
   checks.push(`error message contrast ${alertRatio.toFixed(2)}:1`);
 
-  // 8. Route admin tanpa sesi menampilkan ajakan masuk, bukan isi panel.
+  // 8. Route admin tanpa sesi mengalihkan ke login, bukan menampilkan isi panel.
   await page.goto(base + '/admin');
-  await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
-  const gate = await page.getByRole('heading', { name: /Sesi operator diperlukan/i }).count();
+  await page.waitForURL('**/admin/login**', { timeout: 20000 });
+  const gate = await page.getByRole('heading', { name: /Selamat datang kembali/i }).count();
   assert.equal(gate, 1, 'admin page is not gated when there is no session');
-  checks.push('admin routes are gated without a session');
+  checks.push('admin routes redirect to login without a session');
 
   // 9. Mobile: tidak ada luber dan judul tetap utuh.
   await page.setViewportSize({ width: 390, height: 844 });

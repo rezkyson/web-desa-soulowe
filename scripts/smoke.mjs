@@ -76,9 +76,12 @@ try {
   assert(!(await page.locator('dialog').evaluate(d => d.open)));
   checks.push('404 pages, missing news/album, gallery lightbox');
   await go('/admin');
-  // Panel admin sekarang dijaga sesi operator sungguhan, bukan demo.
-  await page.getByRole('heading', { name: /Sesi operator diperlukan/i }).waitFor();
-  checks.push('admin panel is gated without an operator session');
+  // Panel admin sekarang dijaga sesi operator sungguhan: tanpa sesi, route
+  // mengalihkan ke halaman login. Dulu halaman admin menampilkan pesan
+  // "Sesi operator diperlukan" di tempat, tetapi pengalihan lebih benar karena
+  // operator langsung diberi jalan masuk, bukan pesan buntu.
+  await page.waitForURL('**/admin/login**', { timeout: 20000 });
+  checks.push('admin panel redirects to login without an operator session');
   await go('/admin/login');
   await page.getByLabel('Email', { exact: true }).fill('tidak-ada@contoh.id');
   await page.getByLabel('Password', { exact: true }).fill('salah-sekali');

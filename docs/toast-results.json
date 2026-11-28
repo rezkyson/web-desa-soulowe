@@ -1,0 +1,15 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "checkedAt": "2026-11-28T18:23:57.049Z",
+  "checks": [
+    "halaman publik dibuka lebih dulu, sebelum ada perubahan",
+    "toast sukses muncul setelah menyimpan",
+    "toast melayang di atas halaman, tidak menggeser isi",
+    "toast bisa ditutup manual",
+    "tab publik yang sudah terbuka memperbarui tanpa refresh",
+    "toast sukses muncul setelah menghapus",
+    "tab publik ikut menghapus berita tanpa refresh",
+    "kegagalan validasi muncul sebagai toast error"
+  ],
+  "error": null
+}

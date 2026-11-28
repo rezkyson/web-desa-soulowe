@@ -29,6 +29,63 @@ bukan hanya endpoint-nya.
 yang tidak bisa dipicu lewat UI: judul kosong (422), format tanggal salah,
 dan foto unggulan dari album lain yang ditolak trigger database.
 
+`scripts/toast-check.mjs` — 8 pemeriksaan untuk notifikasi dan penyegaran
+halaman publik.
+
+| No | Pemeriksaan | Hasil |
+|---|---|---|
+| 1 | Halaman publik dibuka lebih dulu, sebelum ada perubahan | lulus |
+| 2 | Toast sukses muncul setelah menyimpan | lulus |
+| 3 | Toast melayang di atas halaman, tidak menggeser isi | lulus |
+| 4 | Toast bisa ditutup manual | lulus |
+| 5 | Tab publik yang sudah terbuka memperbarui tanpa refresh | lulus |
+| 6 | Toast sukses muncul setelah menghapus | lulus |
+| 7 | Tab publik ikut menghapus berita tanpa refresh | lulus |
+| 8 | Kegagalan validasi muncul sebagai toast error | lulus |
+
+## Bagaimana halaman publik ikut memperbarui
+
+SvelteKit tidak punya mekanisme menyegarkan tab lain dari sebuah respons API.
+`invalidateAll()` hanya berlaku di tab tempat ia dipanggil, dan header
+`x-sveltekit-invalidate-all` tidak dibaca oleh SvelteKit (diperiksa langsung di
+kode sumber versi 2.70.4). Pendekatan berbasis header itu sempat dicoba dan
+dibuang karena tidak akan pernah bekerja.
+
+Yang dipakai: tab admin menulis penanda ke `localStorage` setelah setiap
+perubahan berhasil. Event `storage` hanya terkirim ke tab **lain** di origin
+yang sama, jadi tab website memuat ulang datanya sendiri. Ditambah pemicu kedua
+`visibilitychange` untuk kasus tab ditinggal lama.
+
+Tidak ada WebSocket dan tidak ada polling: tidak ada beban server saat tab
+tidak dilihat, dan tidak ada cache yang perlu dibersihkan manual.
+
+| No | Pemeriksaan | Hasil |
+|---|---|---|
+| 1 | Halaman publik dibuka lebih dulu, sebelum ada perubahan | lulus |
+| 2 | Toast sukses muncul setelah menyimpan | lulus |
+| 3 | Toast melayang di atas halaman, tidak menggeser isi | lulus |
+| 4 | Toast bisa ditutup manual | lulus |
+| 5 | Tab publik yang sudah terbuka memperbarui tanpa refresh | lulus |
+| 6 | Toast sukses muncul setelah menghapus | lulus |
+| 7 | Tab publik ikut menghapus berita tanpa refresh | lulus |
+| 8 | Kegagalan validasi muncul sebagai toast error | lulus |
+
+## Bagaimana halaman publik ikut memperbarui
+
+SvelteKit tidak punya mekanisme menyegarkan tab lain dari sebuah respons API.
+`invalidateAll()` hanya berlaku di tab tempat ia dipanggil, dan header
+`x-sveltekit-invalidate-all` tidak dibaca oleh SvelteKit (diperiksa langsung di
+kode sumber versi 2.70.4). Pendekatan berbasis header itu sempat dicoba dan
+dibuang karena tidak akan pernah bekerja.
+
+Yang dipakai: tab admin menulis penanda ke `localStorage` setelah setiap
+perubahan berhasil. Event `storage` hanya terkirim ke tab **lain** di origin
+yang sama, jadi tab website memuat ulang datanya sendiri. Ditambah pemicu kedua
+`visibilitychange` untuk kasus tab ditinggal lama.
+
+Tidak ada WebSocket dan tidak ada polling: tidak ada beban server saat tab
+tidak dilihat, dan tidak ada cache yang perlu dibersihkan manual.
+
 ## Modul yang terhubung
 
 | Modul | Baca | Tulis |

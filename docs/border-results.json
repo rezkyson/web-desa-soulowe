@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-26T13:38:35.596Z",
+  "checkedAt": "2026-11-28T18:36:00.143Z",
   "browser": "Chromium",
   "checks": [
     "News borders paused below viewport",
@@ -11,7 +11,7 @@
     "News read action works with keyboard",
     "Filter removal/remount cleans observers and restores cards",
     "Live reduced-motion setting disables border animation",
-    "No-JS SSR renders readable cards with a static border"
+    "No-JS SSR renders 2 readable cards with a static border"
   ],
   "errors": []
 }

@@ -14,12 +14,12 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
   if (params.section === 'berita') {
     const item = await getNewsBySlug(params.slug);
     if (!item) error(404, 'Berita tidak ditemukan');
-    setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
+    setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
     return { section: 'berita' as const, slug: params.slug, item };
   }
 
   const album = await getAlbumBySlug(params.slug);
   if (!album) error(404, 'Album tidak ditemukan');
-  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
+  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
   return { section: 'galeri' as const, slug: params.slug, item: album };
 };

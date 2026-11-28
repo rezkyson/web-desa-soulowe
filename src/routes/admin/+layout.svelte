@@ -4,7 +4,9 @@
   import { MediaQuery } from 'svelte/reactivity';
   import { LayoutDashboard, MessageSquare, Users, ChartColumn, Building2, Landmark, Newspaper, Images, Phone, Image, Settings, LogOut, ArrowUpRight, Menu, X } from '@lucide/svelte';
   import { sendJson } from '$lib/data/client';
+  import { clearToasts } from '$lib/toast';
   import State from '$lib/components/State.svelte';
+  import Toasts from '$lib/components/Toasts.svelte';
   let { children, data } = $props();
   let menu = $state(false);
   let busy = $state(false);
@@ -33,6 +35,8 @@
       await sendJson('/api/admin/auth/logout', 'POST');
     } finally {
       busy = false;
+      // Pesan dari sesi sebelumnya tidak boleh terbawa ke halaman login.
+      clearToasts();
       await goto('/admin/login');
     }
   }
@@ -43,6 +47,7 @@
 {#if isLogin}
   {@render children()}
 {:else}
+  <Toasts />
   <div class="admin-app">
     {#if menu && !wide.current}<button class="sidebar-scrim" aria-label="Tutup navigasi operator" onclick={() => menu = false}></button>{/if}
     <aside class="admin-sidebar" class:open={menu} inert={!wide.current && !menu}>

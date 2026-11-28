@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 
   // Halaman publik boleh di-cache singkat di CDN. Perubahan operator muncul
   // paling lambat setelah jendela ini, dan tidak ada cache yang tak terkendali.
-  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
+  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
 
   if (section === 'pemerintahan') {
     const [principal, officials, bpd] = await Promise.all([getPrincipal(), getOfficials(), getBpd()]);
