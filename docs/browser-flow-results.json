@@ -1,0 +1,21 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "checkedAt": "2026-11-28T17:44:38.701Z",
+  "checks": [
+    "admin route redirects to login without a session",
+    "login through the form reaches the dashboard",
+    "dashboard shows 3 news from the database",
+    "news created through the form appears in the admin table",
+    "the new news is immediately visible on the public page",
+    "the news detail page opens",
+    "editing the title keeps the old URL working and shows the new title",
+    "deleting asks for confirmation first",
+    "cancelling the confirmation keeps the data",
+    "confirming the deletion removes the news",
+    "the deleted news disappears from the public page",
+    "logout returns to the login page",
+    "admin route is closed again after logout",
+    "no JavaScript errors in the browser"
+  ],
+  "error": null
+}

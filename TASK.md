@@ -228,29 +228,29 @@ Revisi berikut diminta pengguna setelah FE-39 dan dikerjakan masih di dalam Fase
 
 ### 3.1 Pembacaan data dan autentikasi
 
-- [ ] IN-01 — Hubungkan frontend ke kontrak backend; pisahkan akses server/client dan ganti mock konten dinamis secara bertahap.
-- [ ] IN-02 — Hubungkan data publik dan SSR yang diperlukan untuk SEO; konten tetap tetap berasal dari file aplikasi, bukan dibuat CRUD baru.
-- [ ] IN-03 — Hubungkan daftar/detail berita dan album berdasarkan slug; tangani data tidak ditemukan, kosong, gagal dimuat, serta URL gambar.
-- [ ] IN-04 — Hubungkan login/logout/ganti password, refresh session, dan proteksi route admin; hapus bypass/sesi simulasi development dari alur aplikasi nyata.
-- [ ] IN-05 — Hubungkan dashboard ke jumlah berita/album aktual dan shortcut.
+- [x] IN-01 — Hubungkan frontend ke kontrak backend; pisahkan akses server/client dan ganti mock konten dinamis secara bertahap.
+- [x] IN-02 — Hubungkan data publik dan SSR yang diperlukan untuk SEO; konten tetap tetap berasal dari file aplikasi, bukan dibuat CRUD baru.
+- [x] IN-03 — Hubungkan daftar/detail berita dan album berdasarkan slug; tangani data tidak ditemukan, kosong, gagal dimuat, serta URL gambar.
+- [x] IN-04 — Hubungkan login/logout/ganti password, refresh session, dan proteksi route admin; hapus bypass/sesi simulasi development dari alur aplikasi nyata.
+- [x] IN-05 — Hubungkan dashboard ke jumlah berita/album aktual dan shortcut.
 
 ### 3.2 Penyimpanan data dan media
 
-- [ ] IN-06 — Hubungkan simpan nama/foto/sambutan Kepala Desa, WhatsApp, dan pengaturan media.
-- [ ] IN-07 — Hubungkan CRUD perangkat/BPD, statistik 2026, fasilitas, serta keuangan 2026.
-- [ ] IN-08 — Hubungkan tambah/edit/hapus berita beserta gambar utama dan foto tambahan; berita langsung tampil setelah berhasil disimpan.
-- [ ] IN-09 — Hubungkan tambah/edit/hapus album, multi-upload, hapus foto, dan pemilihan foto unggulan.
-- [ ] IN-10 — Hubungkan upload/pemilihan/penggantian media dan validasi server ke UI; tampilkan progres/status proses dan error yang dapat ditindaklanjuti.
-- [ ] IN-11 — Pastikan aksi destruktif hanya mengirim request setelah konfirmasi; batal tidak mengubah data, submit ganda dicegah, dan kegagalan tidak ditampilkan sebagai sukses.
-- [ ] IN-12 — Pastikan perubahan tetap tersimpan setelah reload dan terlihat pada halaman publik tanpa cache usang yang tidak terkendali.
+- [x] IN-06 — Hubungkan simpan nama/foto/sambutan Kepala Desa, WhatsApp, dan pengaturan media.
+- [x] IN-07 — Hubungkan CRUD perangkat/BPD, statistik 2026, fasilitas, serta keuangan 2026.
+- [x] IN-08 — Hubungkan tambah/edit/hapus berita beserta gambar utama dan foto tambahan; berita langsung tampil setelah berhasil disimpan.
+- [x] IN-09 — Hubungkan tambah/edit/hapus album, multi-upload, hapus foto, dan pemilihan foto unggulan.
+- [x] IN-10 — Hubungkan upload/pemilihan/penggantian media dan validasi server ke UI; tampilkan progres/status proses dan error yang dapat ditindaklanjuti.
+- [x] IN-11 — Pastikan aksi destruktif hanya mengirim request setelah konfirmasi; batal tidak mengubah data, submit ganda dicegah, dan kegagalan tidak ditampilkan sebagai sukses.
+- [x] IN-12 — Pastikan perubahan tetap tersimpan setelah reload dan terlihat pada halaman publik tanpa cache usang yang tidak terkendali.
 
 ### 3.3 Penyempurnaan integrasi
 
-- [ ] IN-13 — Hubungkan WhatsApp ke nomor/pesan tersimpan dengan normalisasi nomor dan encoding pesan; kontak dummy tidak diperlakukan sebagai nomor resmi.
-- [ ] IN-14 — Lengkapi peta/maps sesuai status verifikasi koordinat; tetap gunakan fallback alamat jika belum terverifikasi.
-- [ ] IN-15 — Lengkapi metadata/Open Graph dinamis, SSR, sitemap berita/album, dan robots; route admin tidak dimasukkan sitemap atau diindeks.
-- [ ] IN-16 — Pastikan fixture tetap hanya untuk pengembangan/pengujian, bukan fallback diam-diam ketika backend gagal; tampilkan error/empty state yang jujur.
-- [ ] IN-17 — Jalankan type-check/build dan smoke check alur nyata dari login → simpan → lihat publik → edit/hapus → logout.
+- [x] IN-13 — Hubungkan WhatsApp ke nomor/pesan tersimpan dengan normalisasi nomor dan encoding pesan; kontak dummy tidak diperlakukan sebagai nomor resmi.
+- [x] IN-14 — Lengkapi peta/maps sesuai status verifikasi koordinat; tetap gunakan fallback alamat jika belum terverifikasi.
+- [x] IN-15 — Lengkapi metadata/Open Graph dinamis, SSR, sitemap berita/album, dan robots; route admin tidak dimasukkan sitemap atau diindeks.
+- [x] IN-16 — Pastikan fixture tetap hanya untuk pengembangan/pengujian, bukan fallback diam-diam ketika backend gagal; tampilkan error/empty state yang jujur.
+- [x] IN-17 — Jalankan type-check/build dan smoke check alur nyata dari login → simpan → lihat publik → edit/hapus → logout.
 - [ ] IN-18 — Serahkan demo terintegrasi, daftar modul terhubung, hasil pemeriksaan, dan kendala kepada pengguna.
 
 **Batas fase:** Tidak menambahkan modul baru, mengubah scope, atau deploy. Pemeriksaan alur di sini belum menggantikan pengujian menyeluruh Fase 4.

@@ -53,7 +53,7 @@
   }
 </script>
 
-<Meta title={heading} description={lead} image={cover} type={isNews ? 'article' : 'website'} />
+<Meta title={heading} description={lead} image={cover} type={isNews ? 'article' : 'website'} publishedOn={isNews ? publishedOn : ''} />
 <div class="container section detail-page">
   <a class="text-link" href={`/${data.section}`}><ArrowLeft size={17} /> Kembali ke {isNews ? 'berita' : 'galeri'}</a>
 
