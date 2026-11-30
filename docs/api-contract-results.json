@@ -1,10 +1,10 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-30T05:19:34.251Z",
+  "checkedAt": "2026-11-30T05:54:51.667Z",
   "mode": "configured",
   "checks": [
     "10 public endpoints respond with the documented Result shape",
-    "news list returns 2 items with required fields",
+    "news list returns 3 items with required fields",
     "statistics only return 2026 rows with allowed units",
     "finance has no derived totals, categories are Pendapatan/Belanja",
     "missing news returns 404 not_found",

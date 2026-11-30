@@ -128,7 +128,15 @@
       focus_x?: number | null;
       focus_y?: number | null;
     } | null;
-    const photos = (item.photos as { id: string; alt: string; media?: { id?: string; storage_path?: string; is_dummy?: boolean }; featured?: boolean }[] | null) ?? [];
+    // Berita menyimpan foto pendukung di `images`, album di `photos`. Keduanya
+    // dipetakan ke `photos` di formulir. Kalau salah satu terlewat, foto yang
+    // sudah ada tidak tampil dan seolah-olah hilang.
+    const photos = (item.photos ?? item.images ?? []) as {
+      id: string;
+      alt: string;
+      media?: { id?: string; storage_path?: string; is_dummy?: boolean };
+      featured?: boolean;
+    }[];
 
     draft = {
       id: String(item.id ?? ''),
@@ -320,8 +328,11 @@
     // Foto unggulan album tidak boleh dihapus sebelum unggulan dipindah.
     const current = rows.find(item => item.id === d.id);
     const keptIds = new Set(d.photos.map(photo => photo.id).filter(Boolean));
-    const removed = ((current?.photos as { id: string; featured?: boolean }[] | null) ?? [])
-      .filter(photo => !keptIds.has(photo.id));
+    // Berita menyimpan foto pendukung di `images`, album di `photos`. Membaca
+    // sumber yang salah membuat daftar `removed` selalu kosong, sehingga foto
+    // yang dilepas operator tidak pernah benar-benar dihapus.
+    const existing = ((current?.photos ?? current?.images ?? []) as { id: string; featured?: boolean }[]);
+    const removed = existing.filter(photo => !keptIds.has(photo.id));
 
     if (isAlbum && removed.some(photo => photo.featured)) {
       const replacement = d.photos.find(photo => photo.mediaId)?.mediaId;
@@ -556,8 +567,10 @@
                     {String(item.education ?? '-')}
                   {:else if kind === 'albums'}
                     {((item.photos as unknown[] | null) ?? []).length} foto
+                  {:else if kind === 'news'}
+                    {((item.images as unknown[] | null) ?? []).length} foto pendukung
                   {:else}
-                    <span class="badge">{kind === 'news' ? 'Terbit' : 'Aktif'}</span>
+                    <span class="badge">Aktif</span>
                   {/if}
                 </td>
                 <td>
