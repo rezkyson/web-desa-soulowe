@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:4173",
   "browser": "Chromium",
-  "checkedAt": "2026-11-30T03:08:42.953Z",
+  "checkedAt": "2026-11-30T05:19:29.475Z",
   "checks": [
     "200 + heading + images: /",
     "200 + heading + images: /profil",

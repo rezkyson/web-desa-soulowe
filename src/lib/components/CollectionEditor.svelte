@@ -116,7 +116,12 @@
 
     // Data dari server memakai nama kolom database; formulir memakai nama
     // pendek. Pemetaan dilakukan sekali di sini, bukan tersebar di template.
-    const cover = item.cover as {
+    //
+    // Perangkat/BPD memakai `photo`, sedangkan berita/album memakai `cover`.
+    // Keduanya dipetakan ke `cover*` di formulir, tetapi sumbernya berbeda:
+    // kalau salah satu terlewat, foto yang sudah ada tidak muncul dan tombol
+    // tetap menawarkan "Pilih foto" padahal fotonya sudah terpasang.
+    const cover = (item.cover ?? item.photo) as {
       id?: string;
       storage_path?: string;
       is_dummy?: boolean;
@@ -140,7 +145,7 @@
       author: String(item.author ?? 'Operator Desa'),
       summary: String(item.summary ?? item.description ?? ''),
       body: String(item.body ?? ''),
-      coverMediaId: (item.cover_media_id as string | null) ?? cover?.id ?? null,
+      coverMediaId: (item.cover_media_id as string | null) ?? (item.photo_media_id as string | null) ?? cover?.id ?? null,
       coverUrl: cover ? mediaUrl({ ...cover, storage_path: cover.storage_path ?? '' } as never) : '',
       focusX: Number(cover?.focus_x ?? 50),
       focusY: Number(cover?.focus_y ?? 50),
