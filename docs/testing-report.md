@@ -93,6 +93,64 @@ terpakai" di halaman Media.
 
 **Verifikasi.** Media yatim turun dari 7 menjadi 0 setelah tombol dipakai.
 
+### 4. Kartu perangkat memotong wajah (dampak tinggi)
+
+**Gejala.** Foto portrait tampil sebagai kotak 175px dengan hanya dahi dan
+rambut yang terlihat; wajahnya berada di luar kotak.
+
+**Penyebab.** `.official-avatar` hanya mengisi bagian atas kartu, dan
+`object-position: top` memotong foto dari atas.
+
+**Perbaikan.** Foto mengisi seluruh kartu dengan rasio 4:5, teks diletakkan di
+atas gradien gelap di bawah. Ditambah pengatur titik fokus di panel admin
+(`FocusPoint.svelte`): operator memilih sendiri bagian foto yang tampil, dengan
+pratinjau berasio sama seperti kartu sebenarnya. Titik fokus disimpan per media
+(kolom `focus_x`/`focus_y`), bukan per konten, karena satu foto bisa dipakai di
+beberapa tempat dengan rasio berbeda.
+
+**Verifikasi.** `scripts/official-card-check.mjs`: foto 299×375 mengisi kartu
+301×377, teks di y=274, tidak keluar batas.
+
+### 5 dan 6. Foto tidak tampil di panel admin (dampak tinggi)
+
+**Gejala.** Foto perangkat yang sudah ada tidak muncul saat Edit dibuka, dan
+tombol tetap menawarkan "Pilih foto". Foto pendukung berita tidak muncul sama
+sekali, sehingga tidak bisa dihapus atau diubah.
+
+**Penyebab.** Setiap modul menyimpan foto di kolom berbeda, tetapi formulir
+hanya membaca satu nama kolom:
+
+| Modul | Foto utama | Foto pendukung | Dibaca formulir |
+|---|---|---|---|
+| Perangkat / BPD | `photo` | — | `cover` (salah) |
+| Berita | `cover` | `images` | `photos` (salah) |
+| Album | `cover` | `photos` | `photos` (benar) |
+
+**Dampak tersembunyi.** Karena `syncPhotos` juga membaca sumber yang salah,
+daftar foto yang perlu dihapus selalu kosong. Menghapus foto pendukung di panel
+tidak berpengaruh apa pun: data tetap ada dan halaman publik tetap
+menampilkannya. Operator melihat panel kosong dan mengira fotonya sudah hilang.
+
+**Perbaikan.** Membaca kedua kemungkinan (`item.cover ?? item.photo`,
+`item.photos ?? item.images`), termasuk di `syncPhotos`. Kolom jumlah foto
+ditambahkan di tabel agar terlihat tanpa membuka formulir.
+
+**Verifikasi.** `scripts/admin-photo-check.mjs` (4 pemeriksaan) dan
+`scripts/admin-news-photos-check.mjs`, yang membandingkan jumlah foto di tabel
+dengan jumlah di formulir.
+
+### 7. Foto ponsel masuk apa adanya (dampak sedang)
+
+**Gejala.** Foto 5 MB berukuran 4000px tersimpan tanpa dikecilkan, sehingga
+beranda bisa berbobot belasan megabyte di jaringan desa.
+
+**Perbaikan.** `sharp` mengecilkan ke maksimum 1600px sisi terpanjang, kualitas
+82, orientasi EXIF dirapikan, dan metadata GPS dibuang. PNG bergaris tetap PNG;
+PNG berfoto diubah ke JPEG.
+
+**Verifikasi.** `scripts/image-quality-check.mjs`: foto 4032×3024 1736 KB
+menjadi 1600×1200 203 KB (88% lebih kecil).
+
 ## Temuan yang tidak diperbaiki (bukan bug)
 
 ### Ukuran gambar bawaan aplikasi
@@ -108,15 +166,12 @@ Beranda mengunduh 1,68 MB gambar. Penyebabnya berkas ilustrasi bawaan:
 | `logo.png` | 362×540 | 130 KB |
 
 Gambar ini akan diganti foto asli desa, jadi mengompresnya sekarang tidak
-memberi manfaat. Namun saat operator mengunggah foto asli, **foto 5 MB dari
-kamera ponsel akan membuat halaman jauh lebih berat.** Ini perlu diputuskan
-sebelum publikasi:
+memberi manfaat.
 
-- **Opsi A:** batas unggah tetap 5 MB, dan server membuat versi kecil otomatis.
-  Butuh pemrosesan gambar di server (menambah dependensi).
-- **Opsi B:** turunkan batas unggah menjadi 1 MB dan minta operator mengecilkan
-  foto sebelum mengunggah. Sederhana, tetapi menambah pekerjaan operator.
-- **Opsi C:** biarkan, dan terima halaman yang berat.
+**Keputusan pengguna: Opsi A.** Server mengecilkan gambar otomatis sebelum
+disimpan (lihat bug 7). Batas unggah tetap 5 MB, dan hasil simpanan dibatasi
+1600px sehingga beranda tetap ringan walaupun operator mengunggah foto kamera
+ponsel.
 
 ### `logo.png` diunduh dua kali
 
@@ -143,5 +198,8 @@ Ini bukan bug, melainkan data dan konfigurasi yang menunggu diisi:
 4. **Statistik dan keuangan** sudah dari dokumen, tetapi perlu Anda cocokkan
    ulang sebelum tayang.
 5. **Nama desa**: "Soulowe" (website) vs "Soulove" (dokumen) belum dipastikan.
-6. **Ukuran gambar**: pilih opsi A, B, atau C di atas.
-7. **Registrasi publik** di Supabase harus dipastikan nonaktif.
+6. **Registrasi publik** di Supabase harus dipastikan nonaktif.
+7. **Berita uji** berjudul "sonsons" (`jhfgdshfshf`) masih ada di database.
+   Hapus sebelum publikasi kalau itu bukan konten sungguhan.
+
+Ukuran gambar sudah diputuskan (Opsi A) dan dikerjakan.

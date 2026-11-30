@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-30T03:11:11.034Z",
+  "checkedAt": "2026-11-30T06:21:04.200Z",
   "browser": "Chromium",
   "checks": [
     "panel stays fully opaque while the open animation runs",

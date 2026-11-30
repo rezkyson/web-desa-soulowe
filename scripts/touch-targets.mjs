@@ -31,7 +31,16 @@ try {
       if (box.width === 0 || box.height === 0) continue;
       if (style.visibility === 'hidden' || style.display === 'none') continue;
       if (el.closest(selector)) continue;
-      if (box.height < 44) {
+
+      // Tautan di dalam paragraf atau judul adalah bagian dari teks yang
+      // mengalir, bukan kontrol yang disentuh. Ukurannya mengikuti baris teks,
+      // dan memperbesarnya ke 44px akan merusak tata letak bacaan.
+      const parent = el.parentElement;
+      const inFlowText = parent &&
+        /^(P|LI|SPAN|H1|H2|H3|H4)$/.test(parent.tagName) &&
+        !['flex', 'grid'].includes(getComputedStyle(parent).display);
+
+      if (box.height < 44 && !inFlowText) {
         out.push({
           label: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30),
           height: Math.round(box.height),

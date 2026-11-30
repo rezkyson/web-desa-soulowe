@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-30T03:09:22.434Z",
+  "checkedAt": "2026-11-30T06:20:14.163Z",
   "browser": "Chromium",
   "checks": [
     "Hero animation exists and runs once, not a decorative loop",

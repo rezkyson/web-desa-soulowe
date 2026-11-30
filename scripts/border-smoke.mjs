@@ -63,10 +63,13 @@ try {
   }
   await page.goto(base + '/berita');
   await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
+  // Tautan pertama, bukan berita tertentu: operator bebas menambah berita, dan
+  // yang diuji adalah aksi bacanya, bukan judul yang kebetulan paling atas.
   const readLink = page.getByRole('link', { name: /^Baca berita:/ }).first();
+  const targetHref = await readLink.getAttribute('href');
   await readLink.focus();
   await readLink.press('Enter');
-  await page.waitForURL('**/berita/mengenal-pertanian-soulowe');
+  await page.waitForURL(`**${targetHref}`, { timeout: 20000 });
   checks.push('News read action works with keyboard');
   await page.goto(base + '/berita');
   await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');

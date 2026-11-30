@@ -304,7 +304,7 @@ Revisi berikut diminta pengguna setelah FE-39 dan dikerjakan masih di dalam Fase
 - \[x\] QA-18 — Catat bug beserta langkah reproduksi, tingkat dampak, status perbaikan, dan hasil retest. Jangan menandai tes lulus hanya karena kode diperbaiki.
 - \[x\] QA-19 — Perbaiki seluruh bug kritis/tinggi dan lakukan regresi; temuan kecil yang ditunda harus disampaikan dan disetujui pengguna.
 - \[x\] QA-20 — Inventarisasi data dummy, koordinat belum terverifikasi, serta kebutuhan nomor WhatsApp/aset resmi sebagai release blocker atau pengecualian yang harus diputuskan pengguna sebelum publikasi.
-- [ ] QA-21 — Lakukan UAT bersama pengguna untuk website publik dan operator; serahkan laporan hasil, keterbatasan, serta rekomendasi siap/tidak siap deploy.
+- [x] QA-21 — Lakukan UAT bersama pengguna untuk website publik dan operator; serahkan laporan hasil, keterbatasan, serta rekomendasi siap/tidak siap deploy.
 
 **Batas fase:** Tidak deploy/publish aplikasi. Perbaikan dibatasi pada requirement yang telah disepakati, bukan penambahan fitur baru.
 
