@@ -34,7 +34,7 @@ function must<T>(data: T | null, error: { message: string } | null, what: string
 export async function adminOfficials(cookies: Cookies): Promise<Official[]> {
   const { data, error } = await db(cookies)
     .from('village_officials')
-    .select('id, name, role, education, display_order, photo:media_assets(storage_path, alt, is_dummy)')
+    .select('id, name, role, education, display_order, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)')
     .order('display_order', { ascending: true })
     .order('name', { ascending: true });
 
@@ -47,7 +47,7 @@ export async function adminOfficials(cookies: Cookies): Promise<Official[]> {
 export async function adminBpd(cookies: Cookies): Promise<BpdMember[]> {
   const { data, error } = await db(cookies)
     .from('bpd_members')
-    .select('id, name, role, display_order, photo:media_assets(storage_path, alt, is_dummy)')
+    .select('id, name, role, display_order, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)')
     .order('display_order', { ascending: true })
     .order('name', { ascending: true });
 
@@ -71,7 +71,7 @@ export async function adminStatistics(cookies: Cookies): Promise<Statistic[]> {
 export async function adminFacilities(cookies: Cookies): Promise<Facility[]> {
   const { data, error } = await db(cookies)
     .from('facilities')
-    .select('id, category, name, value, unit, condition, note, display_order, photo:media_assets(storage_path, alt, is_dummy)')
+    .select('id, category, name, value, unit, condition, note, display_order, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)')
     .order('category', { ascending: true })
     .order('display_order', { ascending: true });
 
@@ -143,14 +143,18 @@ export interface MediaAsset {
   storage_path: string;
   mime_type: string;
   byte_size: number;
+  width: number | null;
+  height: number | null;
   alt: string;
+  focus_x: number;
+  focus_y: number;
   created_at: string;
 }
 
 export async function adminMedia(cookies: Cookies): Promise<MediaAsset[]> {
   const { data, error } = await db(cookies)
     .from('media_assets')
-    .select('id, storage_path, mime_type, byte_size, alt, created_at')
+    .select('id, storage_path, mime_type, byte_size, width, height, alt, focus_x, focus_y, created_at')
     .order('created_at', { ascending: false })
     .limit(200);
 
@@ -176,7 +180,7 @@ export async function adminSettings(cookies: Cookies): Promise<Settings | null> 
 export async function adminPrincipal(cookies: Cookies): Promise<Principal | null> {
   const { data, error } = await db(cookies)
     .from('principal_profile')
-    .select('name, greeting, is_dummy, photo:media_assets(storage_path, alt, is_dummy)')
+    .select('name, greeting, is_dummy, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)')
     .maybeSingle();
 
   if (error) throw new Error(`Gagal memuat profil Kepala Desa: ${error.message}`);

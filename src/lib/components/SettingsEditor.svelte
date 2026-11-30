@@ -10,6 +10,7 @@
   import Upload, { type UploadedMedia } from './Upload.svelte';
   import Confirm from './Confirm.svelte';
   import Spinner from './Spinner.svelte';
+  import FocusPoint from './FocusPoint.svelte';
   import State from './State.svelte';
   import type { Principal, Contact, Settings, Statistic } from '$lib/data/types';
 
@@ -36,6 +37,8 @@
     name: principal?.name ?? '',
     greeting: principal?.greeting ?? '',
     photoUrl: mediaUrl(principal?.photo, ''),
+    photoFocusX: Number(principal?.photo?.focus_x ?? 50),
+    photoFocusY: Number(principal?.photo?.focus_y ?? 50),
     phone: contact?.phone ?? '',
     message: contact?.message ?? '',
     logoUrl: mediaUrl(settings?.logo, ''),
@@ -57,6 +60,8 @@
   let greeting = $state(initial.greeting);
   let photoId = $state<string | null>(null);
   let photoUrl = $state(initial.photoUrl);
+  let photoFocusX = $state(initial.photoFocusX);
+  let photoFocusY = $state(initial.photoFocusY);
 
   let phone = $state(initial.phone);
   let message = $state(initial.message);
@@ -166,6 +171,28 @@
     if (!uploaded[0]) return;
     photoId = uploaded[0].id;
     photoUrl = mediaUrl({ ...uploaded[0], is_dummy: false } as never);
+    photoFocusX = 50;
+    photoFocusY = 50;
+  }
+
+  /**
+   * Titik fokus disimpan ke medianya, bukan ke profil Kepala Desa.
+   * Alasannya: foto yang sama bisa dipakai di beberapa tempat dengan rasio
+   * berbeda, jadi titik fokus melekat pada fotonya.
+   */
+  let focusTimer: ReturnType<typeof setTimeout> | undefined;
+  function savePhotoFocus(x: number, y: number) {
+    const mediaId = photoId ?? principal?.photo?.id ?? null;
+    if (!mediaId) return;
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(async () => {
+      try {
+        await sendJson(`/api/admin/media/${mediaId}`, 'PATCH', { focusX: x, focusY: y });
+        publicDataStale.mark();
+      } catch (cause) {
+        toast.error('Gagal menyimpan titik fokus', errorMessage(cause));
+      }
+    }, 400);
   }
 
   /** Membuang semua foto yang tidak dipakai konten mana pun. */
@@ -241,7 +268,18 @@
       </div>
       <div class="form-media">
         <h3>Foto Kepala Desa</h3>
-        {#if photoUrl}<img class="form-photo" src={photoUrl} alt="Preview Kepala Desa" />{:else}<div class="photo-placeholder"><ImageIcon size={28} /><span>Foto belum tersedia</span></div>{/if}
+        {#if photoUrl}
+          <FocusPoint
+            src={photoUrl}
+            alt="Titik fokus foto Kepala Desa"
+            bind:focusX={photoFocusX}
+            bind:focusY={photoFocusY}
+            aspect="1 / 1"
+            onchange={(x, y) => savePhotoFocus(x, y)}
+          />
+        {:else}
+          <div class="photo-placeholder"><ImageIcon size={28} /><span>Foto belum tersedia</span></div>
+        {/if}
         <Upload label="Pilih foto Kepala Desa" folder="profil" onuploaded={onPhotoUploaded} />
       </div>
       {#if principal.is_dummy}<div class="notice">Data ini masih berupa contoh. Ganti dengan identitas dan sambutan resmi sebelum peluncuran.</div>{/if}

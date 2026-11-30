@@ -18,7 +18,13 @@ const checks = [];
   form.append('file', new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], { type: 'image/jpeg' }), 'a.jpg');
   form.append('folder', 'galeri');
 
-  const response = await fetch(base + '/api/admin/media/upload', { method: 'POST', body: form });
+  const response = await fetch(base + '/api/admin/media/upload', {
+    method: 'POST',
+    // Origin wajib: SvelteKit menolak POST form tanpa Origin yang cocok, dan
+    // penolakan itu akan menyamarkan hasil sebenarnya (403 CSRF, bukan 401).
+    headers: { origin: base },
+    body: form
+  });
   assert(
     [401, 403, 503].includes(response.status),
     `upload without a session should be denied, got ${response.status}`

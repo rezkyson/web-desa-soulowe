@@ -8,6 +8,7 @@
   import { publicDataStale } from '$lib/public-freshness';
   import Confirm from './Confirm.svelte';
   import Upload, { type UploadedMedia } from './Upload.svelte';
+  import FocusPoint from './FocusPoint.svelte';
   import Spinner from './Spinner.svelte';
   import State from './State.svelte';
 
@@ -48,6 +49,9 @@
     body: string;
     coverMediaId: string | null;
     coverUrl: string;
+    /** Titik fokus foto profil, persen 0–100. */
+    focusX: number;
+    focusY: number;
     photos: { id: string; mediaId: string; url: string; alt: string; featured: boolean }[];
   }
 
@@ -94,6 +98,8 @@
       body: '',
       coverMediaId: null,
       coverUrl: '',
+      focusX: 50,
+      focusY: 50,
       photos: []
     };
   }
@@ -110,7 +116,13 @@
 
     // Data dari server memakai nama kolom database; formulir memakai nama
     // pendek. Pemetaan dilakukan sekali di sini, bukan tersebar di template.
-    const cover = item.cover as { storage_path?: string; is_dummy?: boolean } | null;
+    const cover = item.cover as {
+      id?: string;
+      storage_path?: string;
+      is_dummy?: boolean;
+      focus_x?: number | null;
+      focus_y?: number | null;
+    } | null;
     const photos = (item.photos as { id: string; alt: string; media?: { id?: string; storage_path?: string; is_dummy?: boolean }; featured?: boolean }[] | null) ?? [];
 
     draft = {
@@ -128,8 +140,10 @@
       author: String(item.author ?? 'Operator Desa'),
       summary: String(item.summary ?? item.description ?? ''),
       body: String(item.body ?? ''),
-      coverMediaId: (item.cover_media_id as string | null) ?? null,
+      coverMediaId: (item.cover_media_id as string | null) ?? cover?.id ?? null,
       coverUrl: cover ? mediaUrl({ ...cover, storage_path: cover.storage_path ?? '' } as never) : '',
+      focusX: Number(cover?.focus_x ?? 50),
+      focusY: Number(cover?.focus_y ?? 50),
       photos: photos.map(photo => ({
         id: photo.id,
         mediaId: photo.media?.id ?? '',
@@ -328,6 +342,31 @@
     if (!draft || !uploaded[0]) return;
     draft.coverMediaId = uploaded[0].id;
     draft.coverUrl = mediaUrl({ ...uploaded[0], is_dummy: false } as never);
+    // Foto baru mulai dari tengah, lalu operator dapat menggeser titik fokus.
+    draft.focusX = 50;
+    draft.focusY = 50;
+  }
+
+  /**
+   * Menyimpan titik fokus ke media.
+   *
+   * Ditulis langsung saat digeser, bukan menunggu tombol Simpan, karena titik
+   * fokus melekat pada fotonya (dipakai bersama oleh semua tempat yang memakai
+   * foto itu), bukan pada formulir konten. Diberi jeda singkat supaya menyeret
+   * tidak mengirim puluhan permintaan.
+   */
+  let focusTimer: ReturnType<typeof setTimeout> | undefined;
+  function saveFocus(mediaId: string | null | undefined, x: number, y: number) {
+    if (!mediaId) return;
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(async () => {
+      try {
+        await sendJson(`/api/admin/media/${mediaId}`, 'PATCH', { focusX: x, focusY: y });
+        publicDataStale.mark();
+      } catch (cause) {
+        toast.error('Gagal menyimpan titik fokus', errorMessage(cause));
+      }
+    }, 400);
   }
 
   function onPhotosUploaded(uploaded: UploadedMedia[]) {
@@ -420,7 +459,19 @@
         <div class="form-media">
           <h3>{kind === 'albums' ? 'Foto album' : kind === 'news' ? 'Foto utama' : 'Foto profil'}</h3>
           {#if kind !== 'albums'}
-            {#if draft.coverUrl}<img class="form-photo" src={draft.coverUrl} alt="Preview foto" />{/if}
+            {#if draft.coverUrl && isPerson}
+              <!-- Kartu perangkat memakai rasio 4:5; foto Kepala Desa 1:1. -->
+              <FocusPoint
+                src={draft.coverUrl}
+                alt={`Titik fokus foto ${draft.name || 'perangkat'}`}
+                bind:focusX={draft.focusX}
+                bind:focusY={draft.focusY}
+                aspect={kind === 'officials' || kind === 'bpd' ? '4 / 5' : '1 / 1'}
+                onchange={(x, y) => saveFocus(draft?.coverMediaId, x, y)}
+              />
+            {:else if draft.coverUrl}
+              <img class="form-photo" src={draft.coverUrl} alt="Preview foto" />
+            {/if}
             <Upload label={draft.coverUrl ? 'Ganti foto' : 'Pilih foto'} folder={isPerson ? 'perangkat' : kind === 'news' ? 'berita' : 'fasilitas'} onuploaded={onCoverUploaded} />
           {/if}
 

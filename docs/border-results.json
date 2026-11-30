@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-28T19:50:43.296Z",
+  "checkedAt": "2026-11-30T03:09:45.331Z",
   "browser": "Chromium",
   "checks": [
     "News borders paused below viewport",

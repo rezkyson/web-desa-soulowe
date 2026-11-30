@@ -41,8 +41,7 @@
     if (!selectedFacility && facilityGroups.length) selectedFacility = facilityGroups[0];
   });
 
-  let population = $derived((data.statistics ?? []).filter(s => s.category === 'Kependudukan'));
-  let totalPopulation = $derived(population.find(s => s.label === 'Total penduduk')?.value ?? null);
+  let population = $derived((data.statistics ?? []).filter(s => s.category === 'Kependudukan'));  let totalPopulation = $derived(population.find(s => s.label === 'Total penduduk')?.value ?? null);
 </script>
 
 <Meta title={heading[0]} description={heading[1]} />
@@ -64,7 +63,7 @@
   <div class="container section">
     {#if data.principal}
       <div class="principal-profile">
-        <div class="official-avatar large">{#if mediaUrl(data.principal.photo)}<img src={mediaUrl(data.principal.photo)} alt={data.principal.name} />{:else}<UserRound size={62} strokeWidth={1} />{/if}</div>
+        <div class="official-avatar large">{#if mediaUrl(data.principal.photo)}<img src={mediaUrl(data.principal.photo)} alt={data.principal.name} style={`object-position:${data.principal.photo?.focus_x ?? 50}% ${data.principal.photo?.focus_y ?? 50}%`} />{:else}<UserRound size={62} strokeWidth={1} />{/if}</div>
         <div><span class="eyebrow">Kepala Desa Soulowe</span><h2>{data.principal.name}</h2><p>{data.principal.greeting.split('\n')[0]}</p>{#if data.principal.is_dummy}<small class="example-note">Nama, sambutan, dan foto sementara · belum merupakan identitas resmi</small>{/if}</div>
       </div>
     {:else}
@@ -73,7 +72,7 @@
 
     <div class="section-top"><div><span class="eyebrow">Struktur pemerintahan</span><h2>Perangkat desa</h2></div><span class="badge">Data dokumen profil</span></div>
     {#if data.officials.length}
-      <div class="official-grid">{#each data.officials as official (official.id)}<article class="official-card"><div class="official-avatar">{#if mediaUrl(official.photo)}<img src={mediaUrl(official.photo)} alt={official.name} />{:else}<UserRound size={35} strokeWidth={1.3} />{/if}</div><span class="eyebrow">{official.role}</span><h3>{official.name}</h3><p>Pendidikan: {official.education || '-'}</p></article>{/each}</div>
+      <div class="official-grid">{#each data.officials as official (official.id)}<article class="official-card" class:has-photo={mediaUrl(official.photo)}><div class="official-avatar">{#if mediaUrl(official.photo)}<img src={mediaUrl(official.photo)} alt={official.name} style={`object-position:${official.photo?.focus_x ?? 50}% ${official.photo?.focus_y ?? 50}%`} width="600" height="750" loading="lazy" decoding="async" />{:else}<UserRound size={35} strokeWidth={1.3} />{/if}</div><div class="official-card-text"><span class="eyebrow">{official.role}</span><h3>{official.name}</h3><p>Pendidikan: {official.education || '-'}</p></div></article>{/each}</div>
     {:else}
       <State title="Belum ada data perangkat desa" message="Data perangkat desa akan tampil setelah diisi operator." />
     {/if}

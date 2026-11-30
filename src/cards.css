@@ -99,7 +99,102 @@
 .home-editorial .welcome-grid { border: 1px solid #d1dac7; border-radius: 10px; }
 .history-aside { align-self: start; border: 1px solid #d9dfd0; border-radius: 8px; padding: 26px; }
 .public-main .official-card { border: 1px solid #d9e0d2; border-radius: 8px; overflow: hidden; background: #fff; padding: 0 20px 5px; }
-.public-main .official-card .official-avatar { margin-inline: -20px; }
+
+/*
+  Semua kartu memakai rasio 4:5, dengan atau tanpa foto. Tanpa aturan ini,
+  kartu tanpa foto mengikuti tinggi isinya dan barisnya jadi tidak rata.
+*/
+.public-main .official-card {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 4 / 5;
+}
+.public-main .official-card:not(.has-photo) .official-avatar {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  margin-bottom: 18px;
+}
+.public-main .official-card:not(.has-photo) .eyebrow { margin-top: auto; }
+.public-main .official-card:not(.has-photo) h3 { margin-bottom: 5px; }
+.public-main .official-card:not(.has-photo) p { margin-bottom: 18px; }
+
+/*
+  Kartu perangkat dengan foto: foto mengisi seluruh kartu, teks diletakkan di
+  atas gradien gelap di bagian bawah.
+  Sebelumnya foto hanya mengisi kotak 175px di atas, sehingga foto portrait
+  terpotong di dahi dan wajahnya tidak terlihat. Gradien memastikan nama dan
+  jabatan tetap terbaca apa pun warna fotonya.
+
+  Teks ditempel ke dasar kartu dengan tinggi tetap, supaya baris nama dan
+  jabatan sejajar dengan kartu tanpa foto di sebelahnya.
+*/
+.public-main .official-card.has-photo {
+  position: relative;
+  padding: 0;
+  border-color: #cfd9c6;
+  background: #e9eee1;
+}
+.public-main .official-card.has-photo .official-avatar {
+  margin: 0;
+  height: 100%;
+  background: none;
+}
+.public-main .official-card.has-photo .official-avatar img {
+  width: 100%;
+  height: 100%;
+  /* `cover` dengan object-position dari titik fokus: operator menentukan
+     bagian mana yang tampil. */
+  object-fit: cover;
+}
+.public-main .official-card.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  pointer-events: none;
+  /* Gradien tiga hektar, bukan dua: bagian atas transparan penuh supaya foto
+     tetap terlihat, lalu menguat cepat di 55% ke bawah tempat teks berada. */
+  background: linear-gradient(
+    180deg,
+    rgba(8, 26, 18, 0) 0%,
+    rgba(8, 26, 18, 0.18) 42%,
+    rgba(8, 26, 18, 0.72) 68%,
+    rgba(8, 26, 18, 0.9) 100%
+  );
+}
+.public-main .official-card.has-photo .official-card-text {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: 16px 18px 18px;
+  color: #fff;
+  /* Tinggi dan jarak sama dengan kartu tanpa foto, supaya baris teks sejajar
+     walaupun yang satu berlatar foto dan yang lain berlatar putih. */
+  min-height: 101px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.public-main .official-card.has-photo .official-card-text .eyebrow {
+  color: #d8e6c9;
+  font-size: 0.58rem;
+  min-height: 0;
+  margin-bottom: 6px;
+  letter-spacing: 0.08em;
+}
+.public-main .official-card.has-photo .official-card-text h3 {
+  color: #fff;
+  font-size: 1.1rem;
+  margin-bottom: 3px;
+  /* Nama panjang tidak boleh menembus tepi kartu. */
+  overflow-wrap: anywhere;
+}
+.public-main .official-card.has-photo .official-card-text p {
+  color: #dfe8d6;
+  font-size: 0.72rem;
+  margin: 0;
+}
 .public-main .bpd-list>div { border-radius: 7px; background: #fff; }
 .public-main .service-note { border: 1px solid #d4ddca; border-radius: 10px; }
 .public-main .data-stats { border-radius: 8px; overflow: hidden; }
@@ -125,7 +220,9 @@
   .public-main .album-tile>div { padding: 17px 19px 20px; }
   .history-aside { gap: 6px 18px; padding: 22px 20px; }
   .public-main .official-card { padding-inline: 14px; }
+  .public-main .official-card.has-photo { padding-inline: 0; }
   .public-main .official-card .official-avatar { margin-inline: -14px; }
+  .public-main .official-card.has-photo .official-avatar { margin-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .animated-border>.animated-border__light { animation: none; transform: rotate(35deg); }

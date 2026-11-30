@@ -23,14 +23,14 @@ const SELECT = {
   settings:
     'logo:media_assets!site_settings_logo_media_id_fkey(storage_path, alt, is_dummy), ' +
     'hero:media_assets!site_settings_hero_media_id_fkey(storage_path, alt, is_dummy)',
-  principal: 'name, greeting, is_dummy, photo:media_assets(storage_path, alt, is_dummy)',
+  principal: 'name, greeting, is_dummy, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)',
   contact: 'phone, message, is_dummy',
-  officials: 'id, name, role, education, display_order, photo:media_assets(storage_path, alt, is_dummy)',
-  bpd: 'id, name, role, display_order, photo:media_assets(storage_path, alt, is_dummy)',
+  officials: 'id, name, role, education, display_order, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)',
+  bpd: 'id, name, role, display_order, photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)',
   statistics: 'id, year, category, label, value, unit, display_order',
   facilities:
     'id, category, name, value, unit, condition, note, display_order, ' +
-    'photo:media_assets(storage_path, alt, is_dummy)',
+    'photo:media_assets(id, storage_path, alt, is_dummy, focus_x, focus_y)',
   finance: 'id, year, category, name, value, source_note, display_order',
   newsList:
     'id, title, slug, category, published_on, author, summary, is_dummy, ' +

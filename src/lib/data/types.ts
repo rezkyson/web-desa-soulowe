@@ -10,6 +10,15 @@ export interface MediaRef {
   storage_path: string;
   alt?: string | null;
   is_dummy?: boolean | null;
+  /**
+   * Titik fokus untuk `object-position`, persen 0–100. Menentukan bagian foto
+   * yang tampil ketika rasionya berbeda dari rasio kotak tampil. Tanpa ini,
+   * foto portrait terpotong di bagian atas dan wajahnya tidak terlihat.
+   */
+  focus_x?: number | null;
+  focus_y?: number | null;
+  /** Diisi pada hasil unggahan dan daftar media admin. */
+  id?: string;
 }
 
 export interface Settings {

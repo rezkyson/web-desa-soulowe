@@ -2,6 +2,7 @@ import type { Cookies } from '@sveltejs/kit';
 import { createSupabaseServerClient } from '$lib/server/supabase';
 import { requireOperator } from '$lib/server/guard';
 import { removeAllOrphanMedia } from '$lib/server/media-cleanup';
+import { optimizeImage } from '$lib/server/image-optimize';
 import { ok, fail, serverError, text, intOrZero } from '$lib/server/api';
 import { Elysia } from 'elysia';
 
@@ -116,16 +117,29 @@ export function uploadApi(cookies: Cookies) {
       }
 
       const alt = text(form.get('alt'), 300) ?? '';
+
+      // Diperkecil dan dioptimalkan sebelum disimpan. Foto ponsel 5 MB dengan
+      // sisi 4000px menjadi sekitar 200–400 KB, tanpa perbedaan yang terlihat
+      // pada lebar tata letak situs.
+      let optimized;
+      try {
+        optimized = await optimizeImage(bytes, format);
+      } catch {
+        return fail(422, 'unreadable_image', 'Gambar tidak dapat diproses. Coba berkas lain.', {
+          file: 'Berkas gambar rusak atau tidak lengkap.'
+        });
+      }
+
       const stamp = new Date().toISOString().slice(0, 10);
       const unique = crypto.randomUUID().slice(0, 8);
-      const path = `${folder}/${stamp}-${safeName(file.name)}-${unique}.${format.ext}`;
+      const path = `${folder}/${stamp}-${safeName(file.name)}-${unique}.${optimized.ext}`;
 
       try {
         const supabase = db();
 
         const { error: uploadError } = await supabase.storage
           .from('media')
-          .upload(path, bytes, { contentType: format.mime, upsert: false });
+          .upload(path, optimized.bytes, { contentType: optimized.mime, upsert: false });
 
         if (uploadError) {
           // Storage menolak dengan pesan sendiri kalau batasnya dilanggar.
@@ -143,11 +157,13 @@ export function uploadApi(cookies: Cookies) {
         // dibersihkan lagi supaya tidak menumpuk tanpa rujukan.
         const { data, error: rowError } = await supabase.from('media_assets').insert({
           storage_path: path,
-          mime_type: format.mime,
-          byte_size: file.size,
+          mime_type: optimized.mime,
+          byte_size: optimized.bytes.length,
+          width: optimized.width || null,
+          height: optimized.height || null,
           alt,
           is_dummy: false
-        }).select('id, storage_path, mime_type, byte_size, alt').single();
+        }).select('id, storage_path, mime_type, byte_size, width, height, alt').single();
 
         if (rowError) {
           await supabase.storage.from('media').remove([path]);
@@ -239,9 +255,39 @@ export function uploadApi(cookies: Cookies) {
       if (!body) return fail(400, 'invalid_body', 'Permintaan tidak valid.');
 
       try {
-        const { error } = await db().from('media_assets')
-          .update({ alt: text(body.alt, 300) ?? '' })
-          .eq('id', params.id);
+        const patch: Record<string, unknown> = {};
+
+        // Hanya field yang dikirim yang diubah. `alt` dan titik fokus dipakai
+        // terpisah: operator bisa mengatur fokus tanpa menyentuh keterangan.
+        if (Object.prototype.hasOwnProperty.call(body, 'alt')) {
+          patch.alt = text(body.alt, 300) ?? '';
+        }
+
+        if (Object.prototype.hasOwnProperty.call(body, 'focusX')) {
+          const value = Number(body.focusX);
+          if (!Number.isFinite(value) || value < 0 || value > 100) {
+            return fail(422, 'validation_error', 'Titik fokus horizontal harus 0–100.', {
+              focusX: 'Antara 0 dan 100.'
+            });
+          }
+          patch.focus_x = Math.round(value);
+        }
+
+        if (Object.prototype.hasOwnProperty.call(body, 'focusY')) {
+          const value = Number(body.focusY);
+          if (!Number.isFinite(value) || value < 0 || value > 100) {
+            return fail(422, 'validation_error', 'Titik fokus vertikal harus 0–100.', {
+              focusY: 'Antara 0 dan 100.'
+            });
+          }
+          patch.focus_y = Math.round(value);
+        }
+
+        if (!Object.keys(patch).length) {
+          return fail(422, 'validation_error', 'Tidak ada perubahan yang dikirim.');
+        }
+
+        const { error } = await db().from('media_assets').update(patch).eq('id', params.id);
         if (error) return serverError('PATCH /api/admin/media/:id', error);
         return ok({ updated: true });
       } catch (cause) {
