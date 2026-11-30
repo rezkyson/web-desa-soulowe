@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:4173",
-  "checkedAt": "2026-11-30T06:19:35.645Z",
+  "base": "http://127.0.0.1:5173",
+  "checkedAt": "2026-11-30T06:58:44.264Z",
   "browser": "Chromium",
   "checks": [
     "login form talks to the real API, no simulation controls",

@@ -312,9 +312,9 @@ Revisi berikut diminta pengguna setelah FE-39 dan dikerjakan masih di dalam Fase
 
 ### Gerbang Fase 4 → Fase 5
 
-- [ ] G4-01 — Laporan testing/UAT dan temuan tersisa ditinjau pengguna.
-- [ ] G4-02 — Pengguna menerima hasil Fase 4 beserta pengecualian nonkritis yang terdokumentasi.
-- [ ] G4-03 — Pengguna secara eksplisit mengizinkan **Fase 5 — Deploy** dan menyepakati target deployment.
+- [x] G4-01 — Laporan testing/UAT dan temuan tersisa ditinjau pengguna.
+- [x] G4-02 — Pengguna menerima hasil Fase 4 beserta pengecualian nonkritis yang terdokumentasi.
+- [x] G4-03 — Pengguna secara eksplisit mengizinkan **Fase 5 — Deploy** dan menyepakati target deployment.
 
 **STOP: Jangan membuat deployment Vercel atau mempublikasikan website sebelum G4-03 disetujui.**
 

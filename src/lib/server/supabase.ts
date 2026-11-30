@@ -31,7 +31,18 @@ export function createSupabaseServerClient(cookies: Cookies) {
       },
       setAll(items) {
         for (const { name, value, options } of items) {
-          cookies.set(name, value, { ...options, path: options?.path ?? '/' });
+          cookies.set(name, value, {
+            ...options,
+            path: options?.path ?? '/',
+            // Cookie sesi operator hanya boleh dikirim lewat HTTPS di produksi.
+            // Tanpa ini, cookie bisa ikut terkirim pada koneksi http dan
+            // berpotensi disadap. Di localhost tetap non-secure, karena http
+            // tanpa TLS akan menolak cookie secure dan login jadi gagal.
+            secure: options?.secure ?? url.startsWith('https://'),
+            // Situs tidak memerlukan cookie lintas situs; `lax` cukup dan
+            // membatasi pengiriman otomatis pada navigasi dari situs lain.
+            sameSite: options?.sameSite ?? 'lax'
+          });
         }
       }
     }
