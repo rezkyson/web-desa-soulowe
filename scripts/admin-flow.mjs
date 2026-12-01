@@ -48,7 +48,7 @@ for (const [name, raw, cleaned] of pairs) {
 }
 
 const checks = [];
-const created = { news: null, album: null, official: null };
+const created = { news: null, album: null };
 
 // Cookie jar sederhana: cukup untuk menyimpan sesi Supabase antar request.
 let cookies = '';
@@ -95,8 +95,7 @@ let failure = null;
 async function cleanup() {
   const targets = [
     ['news', created.news],
-    ['albums', created.album],
-    ['officials', created.official]
+    ['albums', created.album]
   ];
 
   const failed = [];
@@ -211,14 +210,21 @@ try {
     checks.push('cover photo from a different album is rejected with a clear message');
   }
 
-  // 9. Perangkat: buat lalu hapus.
-  const official = await call('/api/admin/officials', {
+  // 9. Perangkat desa: TIDAK dibuat di sini.
+  //
+  // Versi sebelumnya membuat perangkat bernama "Uji <timestamp>" lalu
+  // menghapusnya. Risikonya terlalu besar: kalau penghapusan gagal, data uji
+  // tertinggal di tabel yang berisi data resmi, dan pembersihan otomatis
+  // berbasis pola nama pernah ikut menghapus perangkat asli.
+  //
+  // Pembuatan perangkat diuji lewat panel admin dengan mata manusia, bukan
+  // lewat skrip otomatis. Yang tetap diuji di sini adalah validasinya.
+  const officialInvalid = await call('/api/admin/officials', {
     method: 'POST',
-    body: { name: `Uji ${stamp}`, role: 'Staf Uji', order: 99 }
+    body: { name: '', role: '' }
   });
-  assert.equal(official.status, 201, `create official failed: ${official.status}`);
-  created.official = official.body.data.id;
-  checks.push('official created');
+  assert.equal(officialInvalid.status, 422, `empty official should be 422, got ${officialInvalid.status}`);
+  checks.push('official validation rejects empty name and role');
 
   // 10. Hapus data uji SELAGI sesi masih aktif. Kalau logout dilakukan lebih
   //     dulu, semua DELETE akan ditolak 401 dan data uji tertinggal.
@@ -226,7 +232,7 @@ try {
   if (cleanupFailures.length) {
     checks.push(`PERINGATAN: data uji gagal dihapus: ${cleanupFailures.join(', ')}`);
   } else {
-    created.news = created.album = created.official = null;
+    created.news = created.album = null;
     checks.push('test data removed');
   }
 

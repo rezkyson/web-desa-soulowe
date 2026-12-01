@@ -1,15 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 
-// Menghapus sisa data uji dari scripts/admin-flow.mjs.
+// Menghapus sisa data uji dari scripts/admin-flow.mjs dan browser-flow.mjs.
 //
-// Kenapa perlu: versi lama skrip itu melakukan logout sebelum cleanup, sehingga
-// penghapusan berjalan tanpa sesi dan ditolak 401. Kegagalannya tidak dicek,
-// jadi skrip tetap melaporkan "test data removed" padahal barisnya tertinggal.
+// KENAPA DIBATASI KETAT
 //
-// Kredensial ditanyakan langsung di sini, bukan lewat variabel environment.
-// Alasannya: variabel dari jendela cmd lain tidak ikut terbawa, dan "set /p"
-// mudah salah sehingga skrip berhenti diam-diam tanpa pesan apa pun.
+// Versi sebelumnya menghapus berdasarkan pola nama, termasuk `village_officials`
+// dengan nama berawalan "Uji ". Itu berbahaya: data resmi bisa terhapus kalau
+// kebetulan namanya cocok. Kejadian nyata: satu perangkat desa dari dokumen
+// profil ikut terhapus karena pola pencocokan terlalu longgar.
+//
+// Aturan sekarang:
+//   1. Hanya berita dan album — keduanya punya slug, dan slug uji memakai
+//      awalan yang sangat spesifik ("uji-alur-admin", "uji-browser",
+//      "album-uji"). Data resmi tidak akan pernah memakai awalan itu.
+//   2. Tidak ada penghapusan berdasarkan nama orang. Perangkat, BPD, dan
+//      fasilitas tidak pernah disentuh skrip ini.
+//   3. Setiap baris ditampilkan sebelum dihapus, dan yang dihapus harus punya
+//      penanda is_dummy = true ATAU slug uji. Dua syarat, bukan satu.
+//   4. Ada mode `--dry` untuk melihat apa yang akan dihapus tanpa menghapus.
+//
+// Kredensial ditanyakan langsung, bukan lewat variabel environment: variabel
+// dari jendela cmd lain tidak terbawa, dan skrip berhenti diam-diam.
 
 const env = readFileSync('.env', 'utf8');
 const url = env.match(/^PUBLIC_SUPABASE_URL=(.+)$/m)?.[1]?.trim();
@@ -25,8 +37,8 @@ if (!url || !key) {
   process.exit(1);
 }
 
-// Urutan sumber kredensial: variabel environment kalau ada, kalau tidak
-// ditanyakan. Dengan begitu skrip bisa dipakai interaktif maupun otomatis.
+const dryRun = process.argv.includes('--dry');
+
 let email = clean(process.env.OPERATOR_EMAIL);
 let password = clean(process.env.OPERATOR_PASSWORD);
 
@@ -47,7 +59,6 @@ if (!email || !password) {
 
 console.log(`\nMasuk sebagai ${email}…`);
 
-// Login langsung ke Supabase Auth untuk mendapat token akses.
 const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, {
   method: 'POST',
   headers: { apikey: key, 'Content-Type': 'application/json' },
@@ -57,57 +68,102 @@ const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, {
 if (!auth.ok) {
   const detail = await auth.text();
   console.error(`Login gagal (${auth.status}): ${detail.slice(0, 200)}`);
-  console.error('Periksa email dan password. Kalau memakai cmd, jalankan skrip ini');
-  console.error('langsung dan ketik saat diminta, jangan lewat "set /p".');
   process.exit(1);
 }
 
 const session = await auth.json();
-const token = session.access_token;
 const headers = {
   apikey: key,
-  Authorization: `Bearer ${token}`,
+  Authorization: `Bearer ${session.access_token}`,
   'Content-Type': 'application/json'
 };
 
-// Pola penanda uji yang dibuat admin-flow.mjs.
-const patterns = [
-  { table: 'news', column: 'slug', match: 'uji-alur-admin', label: 'berita uji' },
-  { table: 'gallery_albums', column: 'slug', match: 'album-uji', label: 'album uji' },
-  { table: 'village_officials', column: 'name', match: 'Uji ', label: 'perangkat uji' }
+/**
+ * Awalan slug yang HANYA dibuat oleh skrip uji. Tidak ada konten resmi yang
+ * memakai awalan ini, jadi aman dijadikan penanda.
+ */
+const SLUG_PREFIXES = ['uji-alur-admin', 'uji-browser', 'uji-toast', 'album-uji'];
+
+/** Tabel yang boleh disentuh, beserta kolom penandanya. */
+const TARGETS = [
+  { table: 'news', column: 'slug', label: 'berita uji' },
+  { table: 'gallery_albums', column: 'slug', label: 'album uji' }
 ];
 
 let removed = 0;
+let skipped = 0;
 
-for (const { table, column, match, label } of patterns) {
-  const list = await fetch(
-    `${url}/rest/v1/${table}?select=id,${column}&${column}=like.${encodeURIComponent(match + '*')}`,
+for (const { table, column, label } of TARGETS) {
+  // Ambil semua baris, lalu saring di sini. Lebih aman daripada LIKE: bisa
+  // memeriksa dua syarat sekaligus (slug uji DAN is_dummy).
+  const response = await fetch(
+    `${url}/rest/v1/${table}?select=id,${column},is_dummy`,
     { headers }
   );
 
-  if (!list.ok) {
-    console.log(`${label}: gagal membaca (${list.status}) ${(await list.text()).slice(0, 120)}`);
+  if (!response.ok) {
+    console.log(`${label}: gagal membaca (${response.status})`);
     continue;
   }
 
-  const rows = await list.json();
-  if (!rows.length) {
-    console.log(`${label}: tidak ada sisa`);
+  const rows = await response.json();
+  const matches = rows.filter(row => {
+    const value = String(row[column] ?? '');
+    const looksLikeTest = SLUG_PREFIXES.some(prefix => value.startsWith(prefix));
+    // Dua syarat sekaligus: penanda slug DAN is_dummy. Konten resmi tidak akan
+    // lolos keduanya.
+    return looksLikeTest && row.is_dummy === true;
+  });
+
+  // Baris yang punya awalan uji tapi TIDAK ditandai dummy: jangan dihapus,
+  // tetapi laporkan supaya bisa diperiksa manusia.
+  const suspicious = rows.filter(row => {
+    const value = String(row[column] ?? '');
+    return SLUG_PREFIXES.some(prefix => value.startsWith(prefix)) && row.is_dummy !== true;
+  });
+
+  if (suspicious.length) {
+    for (const row of suspicious) {
+      console.log(`${label}: DILEWATI "${row[column]}" — berawalan uji tetapi is_dummy=false. Periksa manual.`);
+      skipped++;
+    }
+  }
+
+  if (!matches.length) {
+    console.log(`${label}: tidak ada sisa uji`);
     continue;
   }
 
-  for (const row of rows) {
+  for (const row of matches) {
+    if (dryRun) {
+      console.log(`${label}: AKAN dihapus "${row[column]}"`);
+      removed++;
+      continue;
+    }
+
     const del = await fetch(`${url}/rest/v1/${table}?id=eq.${row.id}`, {
       method: 'DELETE',
       headers
     });
+
     if (del.ok) {
       removed++;
       console.log(`${label}: dihapus "${row[column]}"`);
     } else {
-      console.log(`${label}: GAGAL menghapus "${row[column]}" (${del.status}) ${(await del.text()).slice(0, 120)}`);
+      console.log(`${label}: GAGAL menghapus "${row[column]}" (${del.status})`);
     }
   }
 }
 
-console.log(`\n${removed} baris sisa dihapus.`);
+console.log(
+  dryRun
+    ? `\nMode uji (--dry): ${removed} baris AKAN dihapus, tidak ada yang diubah.`
+    : `\n${removed} baris sisa uji dihapus.`
+);
+if (skipped) console.log(`${skipped} baris dilewati dan perlu diperiksa manual.`);
+
+// Pengingat: skrip ini sengaja tidak menyentuh perangkat, BPD, fasilitas,
+// statistik, keuangan, atau media. Kalau ada sisa uji di sana, itu harus
+// dibersihkan manual lewat panel admin dengan mata manusia.
+console.log('\nCatatan: perangkat, BPD, fasilitas, statistik, keuangan, dan media');
+console.log('tidak disentuh skrip ini. Sisa data di sana dibersihkan lewat panel admin.');
