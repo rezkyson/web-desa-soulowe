@@ -64,7 +64,7 @@
     {#if data.principal}
       <div class="principal-profile">
         <div class="official-avatar large">{#if mediaUrl(data.principal.photo)}<img src={mediaUrl(data.principal.photo)} alt={data.principal.name} style={`object-position:${data.principal.photo?.focus_x ?? 50}% ${data.principal.photo?.focus_y ?? 50}%`} />{:else}<UserRound size={62} strokeWidth={1} />{/if}</div>
-        <div><span class="eyebrow">Kepala Desa Soulowe</span><h2>{data.principal.name}</h2><p>{data.principal.greeting.split('\n')[0]}</p>{#if data.principal.is_dummy}<small class="example-note">Nama, sambutan, dan foto sementara · belum merupakan identitas resmi</small>{/if}</div>
+        <div><span class="eyebrow">Kepala Desa Soulowe</span><h2>{data.principal.name}</h2><p>{data.principal.greeting.split('\n')[0]}</p></div>
       </div>
     {:else}
       <State title="Profil Kepala Desa belum tersedia" message="Operator belum mengisi nama dan sambutan Kepala Desa." />
@@ -144,9 +144,6 @@
       {:else}
         <State title="Tidak ada berita yang ditemukan" message="Coba kata kunci atau kategori lainnya." />
       {/if}
-      {#if (data.news ?? []).some(n => n.is_dummy)}
-        <p class="source-note">Sebagian berita pada halaman ini masih berupa contoh pengembangan, bukan publikasi resmi desa.</p>
-      {/if}
     {:else}
       <State title="Belum ada berita" message="Berita yang diterbitkan operator akan muncul di halaman ini." />
     {/if}
@@ -154,9 +151,6 @@
 
 {:else if data.section === 'galeri'}
   <div class="container section">
-    {#if (data.albums ?? []).some(a => a.is_dummy)}
-      <div class="notice"><Info size={20} /><span>Sebagian album masih menggunakan foto ilustrasi. Dokumentasi resmi desa akan diunggah oleh operator.</span></div>
-    {/if}
     {#if (data.albums ?? []).length}
       <div class="gallery-grid">{#each data.albums as album (album.id)}<a class="gallery-tile" href={`/galeri/${album.slug}`}>{#if mediaUrl(album.cover)}<img src={mediaUrl(album.cover)} alt={album.cover?.alt || album.name} width="1000" height="700" loading="lazy" />{/if}<div><span>{date(album.event_date)} · {album.photos?.[0]?.count ?? 0} foto</span><h3>{album.name}<ArrowUpRight size={22} /></h3></div></a>{/each}</div>
     {:else}
@@ -173,9 +167,6 @@
       {#if data.contact}
         <div class="contact-detail"><span>Nomor WhatsApp</span><strong>+{data.contact.phone}</strong></div>
         <a class="button" href={whatsapp(data.contact.phone, data.contact.message)} target="_blank" rel="noreferrer">Hubungi melalui WhatsApp <ArrowUpRight size={18} /></a>
-        {#if data.contact.is_dummy}
-          <p class="source-note">Nomor ini masih contoh untuk preview. Jangan digunakan untuk mengirim informasi pribadi. Nomor resmi akan diperbarui operator.</p>
-        {/if}
       {:else}
         <State title="Nomor layanan belum tersedia" message="Operator belum mengisi nomor WhatsApp desa." />
       {/if}

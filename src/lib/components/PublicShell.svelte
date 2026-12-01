@@ -63,4 +63,4 @@
   <div><h3>Jelajahi desa</h3><a href="/profil">Profil Desa</a><a href="/pemerintahan">Pemerintahan</a><a href="/data">Data Desa</a><a href="/keuangan">Keuangan Desa</a></div>
   <div><h3>Kabar dan dokumentasi</h3><a href="/berita">Berita Desa</a><a href="/galeri">Galeri Kegiatan</a><a href="/layanan">Layanan WhatsApp</a><a href="/admin/login">Masuk Operator <ArrowRight size={13} /></a></div>
   <div><h3>Kantor Desa</h3><p>{village.address}<br />Kec. Sigi Kota, Kab. Sigi<br />Sulawesi Tengah</p><a href="/kontak" class="text-link"><MapPin size={15} /> Lihat lokasi <ArrowUpRight size={15} /></a></div>
-</div><div class="container footer-bottom"><span>© 2026 Pemerintah Desa Soulowe.</span><span>{contact?.is_dummy || !phone ? 'Nomor layanan contoh, belum resmi' : 'Nomor layanan resmi desa'}</span></div></footer>
+</div><div class="container footer-bottom"><span>© 2026 Pemerintah Desa Soulowe.</span><span>Kecamatan Sigi Kota, Kabupaten Sigi</span></div></footer>

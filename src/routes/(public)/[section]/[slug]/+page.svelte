@@ -29,7 +29,6 @@
   const lead = $derived(isNews ? news?.summary ?? '' : album?.description ?? '');
   const publishedOn = $derived(isNews ? news?.published_on ?? '' : album?.event_date ?? '');
   const byline = $derived(isNews ? news?.author || 'Pemerintah Desa Soulowe' : `${gallery.length} foto`);
-  const isDummy = $derived(isNews ? news?.is_dummy ?? false : album?.is_dummy ?? false);
 
   let lightbox = $state<HTMLDialogElement>();
   let selectedIndex = $state(0);
@@ -62,14 +61,11 @@
     <h1>{heading}</h1>
     <div class="news-meta"><span>{date(publishedOn)}</span><span>{byline}</span></div>
     <p class="lead">{lead}</p>
-    {#if isDummy}
-      <div class="notice">Konten contoh pengembangan. Foto ilustrasi, bukan dokumentasi resmi Desa Soulowe.</div>
-    {/if}
   </header>
 
   {#if isNews}
     {#if cover}
-      <figure class="article-image"><img src={cover} alt={`Foto utama untuk ${heading}`} width="1400" height="850" /><figcaption>Foto utama berita.</figcaption></figure>
+      <figure class="article-image"><img src={cover} alt={`Foto utama untuk ${heading}`} width="1400" height="850" /></figure>
     {/if}
     <div class="article-body">
       {#each (news?.body || '').split('\n\n').filter(Boolean) as paragraph}<p>{paragraph}</p>{/each}

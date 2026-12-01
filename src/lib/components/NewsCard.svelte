@@ -18,7 +18,7 @@
       <time datetime={item.published_on}>{date(item.published_on)}</time>
       <h3><a href={`/berita/${item.slug}`}>{item.title}</a></h3>
       <p>{item.summary}</p>
-      <div class="news-card-footer"><small>{item.is_dummy ? 'Konten contoh · foto ilustrasi' : item.author || 'Pemerintah Desa Soulowe'}</small><a href={`/berita/${item.slug}`} aria-label={`Baca berita: ${item.title}`} class="news-readmore">Baca berita <ArrowUpRight size={17} /></a></div>
+      <div class="news-card-footer"><small>{item.author || 'Pemerintah Desa Soulowe'}</small><a href={`/berita/${item.slug}`} aria-label={`Baca berita: ${item.title}`} class="news-readmore">Baca berita <ArrowUpRight size={17} /></a></div>
     </div>
   </AnimatedBorder>
 </article>

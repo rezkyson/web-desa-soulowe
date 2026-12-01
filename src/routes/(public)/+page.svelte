@@ -138,7 +138,7 @@
       <span class="eyebrow">Dari Kepala Desa</span>
       <h2>Salam untuk masyarakat Soulowe.</h2>
       <p class="welcome-quote">{data.principal?.greeting.split('\n')[0] ?? ''}</p>
-      <div class="signature"><strong>{data.principal?.name ?? 'Kepala Desa'}</strong><span>Kepala Desa{data.principal?.is_dummy ? ', identitas sementara' : ''}</span></div>
+      <div class="signature"><strong>{data.principal?.name ?? 'Kepala Desa'}</strong><span>Kepala Desa</span></div>
       <a href="/pemerintahan" class="text-link">Perangkat desa dan BPD <ArrowUpRight size={18} /></a>
     </div>
   </div>
@@ -159,7 +159,7 @@
             {/if}
           </a>
           <div class="feature-body">
-            <div class="feature-meta"><span>{featured.category || 'Kabar Desa'}</span><span>{featured.is_dummy ? 'Konten contoh' : featured.author || 'Pemerintah Desa'}</span></div>
+            <div class="feature-meta"><span>{featured.category || 'Kabar Desa'}</span><span>{featured.author || 'Pemerintah Desa Soulowe'}</span></div>
             <h3><a href={`/berita/${featured.slug}`}>{featured.title}</a></h3>
             <p>{featured.summary}</p>
             <a class="text-link" href={`/berita/${featured.slug}`}>Baca berita <ArrowUpRight size={16} /></a>
@@ -177,7 +177,7 @@
             <div class="row-body">
               <time datetime={item.published_on}>{date(item.published_on)}</time>
               <h3><a href={`/berita/${item.slug}`}>{item.title}</a></h3>
-              <small>{item.is_dummy ? 'Konten contoh, foto ilustrasi' : item.author || 'Pemerintah Desa'}</small>
+              <small>{item.author || 'Pemerintah Desa Soulowe'}</small>
             </div>
           </article>
         {/each}
@@ -211,7 +211,7 @@
           {#if mediaUrl(album.cover)}
             <img src={mediaUrl(album.cover)} alt={album.cover?.alt || album.name} width="1000" height="700" loading="lazy" />
           {/if}
-          <div><span>{album.photos?.[0]?.count ?? 0} foto{album.is_dummy ? ', album contoh' : ''}</span><h3>{album.name}<ArrowUpRight size={20} /></h3></div>
+          <div><span>{album.photos?.[0]?.count ?? 0} foto</span><h3>{album.name}<ArrowUpRight size={20} /></h3></div>
         </a>
       {/each}
     </div>
