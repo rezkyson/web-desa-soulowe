@@ -243,22 +243,41 @@ export async function getAlbumBySlug(slug: string): Promise<AlbumDetail | null> 
 
 /**
  * Semua foto dari album terbaru, untuk slideshow hero.
- * Diurutkan album terbaru lebih dulu, foto tanpa tautan dibuang, dan gambar
- * ganda dihapus supaya slideshow tidak menampilkan foto yang sama dua kali.
+ *
+ * SATU query, bukan satu per album. Versi sebelumnya memanggil
+ * `getAlbumBySlug` berulang kali di dalam loop, sehingga jumlah query tumbuh
+ * mengikuti jumlah album — 2 album berarti 3 query berurutan, 10 album berarti
+ * 11. Itu membuat beranda makin lambat setiap kali operator menambah album.
+ *
+ * Urutan album dipertahankan (terbaru dulu), foto tanpa tautan dibuang, dan
+ * gambar ganda dihapus supaya slideshow tidak menampilkan foto yang sama
+ * dua kali.
  */
 export async function getHeroSlides(): Promise<{ url: string; alt: string }[]> {
-  const albums = await getAlbums();
+  // Album dan fotonya diambil sekaligus lewat relasi bersarang.
+  const { data, error } = await createSupabasePublicClient()
+    .from('gallery_albums')
+    .select('name, event_date, photos:gallery_images(alt, display_order, media:media_assets(storage_path, alt, is_dummy))')
+    .order('event_date', { ascending: false })
+    .order('display_order', { referencedTable: 'gallery_images', ascending: true });
+
+  if (error) throw new Error(`Gagal memuat foto hero: ${error.message}`);
+
   const slides: { url: string; alt: string }[] = [];
   const seen = new Set<string>();
 
-  for (const album of albums) {
-    const detail = await getAlbumBySlug(album.slug);
-    if (!detail) continue;
+  for (const album of (data ?? []) as unknown as {
+    name: string;
+    photos: { alt: string; media: { storage_path: string; is_dummy?: boolean } | null }[] | null;
+  }[]) {
+    for (const photo of album.photos ?? []) {
+      // Relasi to-one kadang diketik sebagai array oleh generator tipe Supabase.
+      const media = Array.isArray(photo.media) ? photo.media[0] : photo.media;
+      if (!media?.storage_path) continue;
 
-    for (const photo of detail.photos) {
-      if (!photo.media?.storage_path) continue;
-      const url = mediaUrl(photo.media);
+      const url = mediaUrl(media);
       if (!url || seen.has(url)) continue;
+
       seen.add(url);
       slides.push({
         url,

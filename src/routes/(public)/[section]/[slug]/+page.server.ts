@@ -7,19 +7,20 @@ import { getNewsBySlug, getAlbumBySlug } from '$lib/server/public-data';
  *
  * Slug yang tidak ada menghasilkan 404 sungguhan, bukan halaman kosong dengan
  * status 200. Itu penting untuk mesin pencari dan untuk kejujuran tampilan.
+ *
+ * Cache diatur sekali di layout publik, bukan di sini: SvelteKit menolak
+ * `cache-control` yang diset dua kali pada satu respons.
  */
-export const load: PageServerLoad = async ({ params, setHeaders }) => {
+export const load: PageServerLoad = async ({ params }) => {
   if (!['berita', 'galeri'].includes(params.section)) error(404, 'Halaman tidak ditemukan');
 
   if (params.section === 'berita') {
     const item = await getNewsBySlug(params.slug);
     if (!item) error(404, 'Berita tidak ditemukan');
-    setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
     return { section: 'berita' as const, slug: params.slug, item };
   }
 
   const album = await getAlbumBySlug(params.slug);
   if (!album) error(404, 'Album tidak ditemukan');
-  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
   return { section: 'galeri' as const, slug: params.slug, item: album };
 };

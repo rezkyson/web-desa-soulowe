@@ -7,6 +7,7 @@
   import { clearToasts } from '$lib/toast';
   import State from '$lib/components/State.svelte';
   import Toasts from '$lib/components/Toasts.svelte';
+  import NavProgress from '$lib/components/NavProgress.svelte';
   import Spinner from '$lib/components/Spinner.svelte';
   let { children, data } = $props();
   let menu = $state(false);
@@ -48,6 +49,7 @@
 {#if isLogin}
   {@render children()}
 {:else}
+  <NavProgress />
   <Toasts />
   <div class="admin-app">
     {#if menu && !wide.current}<button class="sidebar-scrim" aria-label="Tutup navigasi operator" onclick={() => menu = false}></button>{/if}

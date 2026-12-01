@@ -5,6 +5,7 @@
   import { mediaUrl } from '$lib/media';
   import PublicMotion from './PublicMotion.svelte';
   import RefreshOnFocus from './RefreshOnFocus.svelte';
+  import NavProgress from './NavProgress.svelte';
   import type { Settings, Contact } from '$lib/data/types';
 
   let { settings, contact, children }: {
@@ -41,6 +42,7 @@
 </script>
 <PublicMotion />
 <RefreshOnFocus />
+<NavProgress />
 <svelte:window onkeydown={onKeydown} />
 <a class="skip-link" href="#main">Lewati ke konten</a>
 {#if !isHome}<div class="topline"><div class="container"><span>Pemerintah Desa Soulowe</span><span>Kecamatan Sigi Kota <span class="top-dot">•</span> Kabupaten Sigi</span></div></div>{/if}

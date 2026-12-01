@@ -2,7 +2,15 @@
   import { onMount } from 'svelte';
   import { MapPin, ArrowUpRight } from '@lucide/svelte';
   import { village } from '$lib/content/desa';
-  import 'leaflet/dist/leaflet.css';
+
+  // CSS Leaflet sengaja TIDAK diimpor di sini.
+  //
+  // Sebelumnya `import 'leaflet/dist/leaflet.css'` membuat sekitar 15 KB CSS
+  // peta ikut ke SEMUA halaman yang memakai komponen ini — termasuk beranda dan
+  // halaman kontak, padahal peta berada jauh di bawah dan baru dimuat saat
+  // terlihat. Sekarang CSS dimuat bersama Leaflet itu sendiri, di dalam
+  // `import()` yang sama, sehingga tidak ada biaya untuk pengunjung yang tidak
+  // pernah menggulir sampai ke peta.
 
   let mapElement = $state<HTMLDivElement>();
   let mapStatus = $state<'loading' | 'ready' | 'error'>('loading');
@@ -22,7 +30,8 @@
     const start = () => {
       if (started) return;
       started = true;
-      import('leaflet').then(L => {
+      // CSS dan kode peta dimuat bersama, hanya saat peta mendekati layar.
+      Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([L]) => {
         if (cancelled || !target) return;
         const coordinates = village.mapCoordinates!;
         const map = L.map(target, { scrollWheelZoom: false }).setView(coordinates, 17);

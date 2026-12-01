@@ -15,13 +15,12 @@ import {
 const SECTIONS = ['profil', 'pemerintahan', 'data', 'keuangan', 'berita', 'galeri', 'layanan', 'kontak'] as const;
 type Section = (typeof SECTIONS)[number];
 
-export const load: PageServerLoad = async ({ params, setHeaders }) => {
+export const load: PageServerLoad = async ({ params }) => {
   const section = params.section as Section;
   if (!SECTIONS.includes(section)) error(404, 'Halaman tidak ditemukan');
 
   // Halaman publik boleh di-cache singkat di CDN. Perubahan operator muncul
   // paling lambat setelah jendela ini, dan tidak ada cache yang tak terkendali.
-  setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=0, must-revalidate' });
 
   if (section === 'pemerintahan') {
     const [principal, officials, bpd] = await Promise.all([getPrincipal(), getOfficials(), getBpd()]);
